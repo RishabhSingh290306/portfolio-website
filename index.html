@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="theme.js"></script>
   <script src="script.js" defer></script>
+  <script src="about-card.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -103,15 +104,31 @@
 
     <section class="about section" id="about" aria-labelledby="about-title">
       <div class="shell about-grid">
-        <figure class="about-image reveal">
-          <img src="assets/camera.webp" alt="A vintage cinema camera caught in a beam of light" width="768" height="512">
-        </figure>
         <div class="about-copy reveal">
           <p class="eyebrow section-label"><span aria-hidden="true"></span> Behind the edit</p>
           <h2 class="display" id="about-title">The story<br>in the cut<span>.</span></h2>
           <p>I’m Rishabh, a video editor drawn to the way a cut can change what a moment means. Sometimes it’s about finding the rhythm. Sometimes it’s about holding on a shot long enough to let it sink in.</p>
           <a class="text-link" href="#contact">Work with me <span class="arrow-diagonal" aria-hidden="true"></span></a>
         </div>
+        <figure class="about-card reveal">
+          <div class="about-card-rotation">
+            <div class="about-card-front">
+              <img src="assets/rishabh-portrait.webp" alt="Rishabh Singh in a black hoodie, looking to the side" width="1122" height="1402" loading="lazy">
+              <button class="about-card-flip" type="button" hidden>
+                <span>Flip to meet my avatar <span class="arrow-diagonal" aria-hidden="true"></span></span>
+              </button>
+            </div>
+            <div class="about-card-back" aria-hidden="true" inert>
+              <button class="avatar-stage" type="button" aria-label="Wave at Rishabh’s avatar">
+                <img class="avatar-fallback" src="assets/contact-avatar.webp" width="192" height="192" alt="">
+                <canvas aria-hidden="true" hidden></canvas>
+                <span class="avatar-wave-label">Wave hello</span>
+              </button>
+              <button class="about-card-return" type="button">Back to photo</button>
+            </div>
+          </div>
+          <span class="avatar-status" role="status"></span>
+        </figure>
       </div>
       <div class="shell workflow reveal">
         <h3 class="display" id="workflow-title">How I edit<span>.</span></h3>
