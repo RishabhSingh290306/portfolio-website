@@ -1,6 +1,7 @@
 (() => {
   const root = document.documentElement;
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const preferenceKey = 'portfolio-theme';
 
   try {
@@ -22,13 +23,21 @@
       themeColor.content = getComputedStyle(document.querySelector('.site-header')).backgroundColor;
     }
 
-    button.addEventListener('click', () => {
+    function toggleTheme() {
       root.dataset.theme = isDark() ? 'light' : 'dark';
       updateSwitch();
       try {
         localStorage.setItem(preferenceKey, root.dataset.theme);
       } catch {
         // The selection remains in effect for this page.
+      }
+    }
+
+    button.addEventListener('click', () => {
+      if (reducedMotion.matches || typeof document.startViewTransition !== 'function') {
+        toggleTheme();
+      } else {
+        document.startViewTransition(toggleTheme);
       }
     });
 

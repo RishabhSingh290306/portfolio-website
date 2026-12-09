@@ -719,6 +719,15 @@ body:has(.video-dialog[open]) { overflow: hidden; }
 .video-error a { text-decoration: underline; }
 
 @media (prefers-reduced-motion: no-preference) {
+  ::view-transition { pointer-events: none; }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 320ms;
+    animation-timing-function: ease-in-out;
+  }
+
   .hero-copy { animation: enter 850ms cubic-bezier(.2,.75,.3,1) both; }
   .reveal.is-visible { animation: enter 720ms cubic-bezier(.2,.75,.3,1) both; }
 
