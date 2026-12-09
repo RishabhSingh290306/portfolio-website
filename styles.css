@@ -341,7 +341,7 @@ img { display: block; max-width: 100%; }
 
 .project-caption h3 { font: 700 clamp(1.8rem, 3.5vw, 3rem) / 1 var(--display); text-transform: uppercase; }
 
-.frame-control, .grade-control {
+.frame-control {
   display: grid;
   grid-template-columns: auto minmax(2rem, 1fr) auto;
   align-items: center;
@@ -353,7 +353,7 @@ img { display: block; max-width: 100%; }
 
 .frame-control[hidden], .video-chapters[hidden] { display: none; }
 .frame-control output { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
-.frame-control input, .grade-control input { width: 100%; margin: 0; accent-color: var(--red-on-paper); }
+.frame-control input { width: 100%; margin: 0; accent-color: var(--red-on-paper); }
 
 .cut-notes {
   margin-top: 0.85rem;
@@ -380,20 +380,6 @@ img { display: block; max-width: 100%; }
 .cut-notes summary span::before, .project-brief summary span::before { content: "+"; color: var(--red-on-paper); font-size: 1.2rem; }
 .cut-notes[open] summary span::before, .project-brief[open] summary span::before { content: "−"; }
 .cut-notes p { padding-bottom: 1rem; max-width: 35rem; color: var(--muted); }
-
-.grade-comparison { border-top: 1px solid var(--line); }
-.grade-comparison .work-intro { margin-top: 1rem; }
-.grade-stage {
-  --raw-share: 50%;
-  position: relative;
-  overflow: hidden;
-  margin-top: 1.5rem;
-  background: var(--ink);
-}
-
-.grade-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.grade-raw { clip-path: inset(0 calc(100% - var(--raw-share)) 0 0); }
-.grade-edge { position: absolute; inset-block: 0; left: var(--raw-share); width: 2px; background: var(--paper); }
 
 .about { border-top: 1px solid var(--line); background: var(--surface); }
 

@@ -167,26 +167,6 @@ document.querySelectorAll('[data-preview-times]').forEach((project) => {
   showFrame(coverIndex);
 });
 
-const comparison = document.querySelector('.grade-comparison');
-const { rawSrc, finalSrc } = comparison.dataset;
-if (rawSrc && finalSrc) {
-  Promise.all([loadImage(rawSrc), loadImage(finalSrc)]).then(([raw, final]) => {
-    const stage = comparison.querySelector('.grade-stage');
-    const range = comparison.querySelector('input');
-    stage.style.aspectRatio = `${final.naturalWidth} / ${final.naturalHeight}`;
-    stage.querySelector('.grade-raw').src = raw.src;
-    stage.querySelector('.grade-final').src = final.src;
-    range.addEventListener('input', () => {
-      const rawPercent = Number(range.value);
-      stage.style.setProperty('--raw-share', `${rawPercent}%`);
-      range.setAttribute('aria-valuetext', `${rawPercent}% raw, ${100 - rawPercent}% final`);
-    });
-    comparison.hidden = false;
-  }).catch(() => {
-    // Keep the comparison hidden until both matching images are available.
-  });
-}
-
 const brief = document.querySelector('.project-brief');
 const form = brief.querySelector('form');
 const briefMessage = form.elements['brief-message'];
