@@ -4,12 +4,14 @@
   const front = card.querySelector('.contact-card-front');
   const back = card.querySelector('.contact-card-back');
   const flip = card.querySelector('.contact-card-flip');
+  const returnButton = card.querySelector('.contact-card-return');
   const stage = card.querySelector('.avatar-stage');
   const canvas = stage.querySelector('canvas');
   const fallback = stage.querySelector('.avatar-fallback');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const viewerUrl = new URL('assets/three-avatar.min.js', document.currentScript.src);
   let inView = true;
+  let loadingViewer;
   let avatar;
   let pointer;
 
@@ -33,7 +35,7 @@
   });
 
   function loadViewer() {
-    return new Promise((resolve, reject) => {
+    loadingViewer ??= new Promise((resolve, reject) => {
       const library = document.createElement('script');
       library.src = viewerUrl.href;
       library.onload = resolve;
@@ -49,22 +51,29 @@
     });
   }
 
-  flip.addEventListener('click', () => {
+  function setFlipped(next) {
     front.inert = true;
+    back.inert = true;
     front.setAttribute('aria-hidden', 'true');
-    card.classList.add('is-flipped');
-    loadViewer();
+    back.setAttribute('aria-hidden', 'true');
+    card.classList.toggle('is-flipped', next);
+    if (next) loadViewer();
+    updateActivity();
 
     const finishFlip = () => {
-      back.inert = false;
-      back.removeAttribute('aria-hidden');
+      front.inert = next;
+      back.inert = !next;
+      (next ? back : front).removeAttribute('aria-hidden');
       updateActivity();
-      stage.focus({ preventScroll: true });
+      (next ? stage : flip).focus({ preventScroll: true });
     };
     const transition = rotation.getAnimations().find((animation) => animation.transitionProperty === 'transform');
     if (transition) transition.finished.then(finishFlip, finishFlip);
     else finishFlip();
-  });
+  }
+
+  flip.addEventListener('click', () => setFlipped(true));
+  returnButton.addEventListener('click', () => setFlipped(false));
 
   function followPointer() {
     if (!pointer || back.inert || !inView || document.hidden || reducedMotion.matches) return;

@@ -88,6 +88,7 @@ workflow.hidden = false;
 
 const dialog = document.querySelector('.video-dialog');
 const video = dialog.querySelector('video');
+const speed = dialog.querySelector('#video-speed');
 const title = dialog.querySelector('#video-title');
 const error = dialog.querySelector('.video-error');
 const externalLink = error.querySelector('a');
@@ -103,6 +104,20 @@ document.querySelectorAll('.hero-image, .project-media img').forEach((image) => 
 });
 
 if (typeof dialog.showModal === 'function') {
+  speed.addEventListener('change', () => {
+    const rate = Number(speed.value);
+    video.defaultPlaybackRate = rate;
+    video.playbackRate = rate;
+  });
+
+  video.addEventListener('ratechange', () => {
+    const rate = video.playbackRate;
+    if (dialog.open && [...speed.options].some((option) => Number(option.value) === rate)) {
+      speed.value = String(rate);
+      if (video.defaultPlaybackRate !== rate) video.defaultPlaybackRate = rate;
+    }
+  });
+
   function openPlayer(link, startTime = null) {
     const session = ++playerSession;
     const animateOpening = startTime === null && !dialog.open && motion.matches;
@@ -111,6 +126,7 @@ if (typeof dialog.showModal === 'function') {
     title.textContent = link.dataset.title;
     externalLink.href = link.href;
     error.hidden = true;
+    speed.disabled = false;
     dialog.classList.toggle('is-opening', animateOpening);
     video.controls = !animateOpening;
     video.poster = link.dataset.poster;
@@ -152,7 +168,10 @@ if (typeof dialog.showModal === 'function') {
   });
 
   video.addEventListener('error', () => {
-    if (dialog.open) error.hidden = false;
+    if (dialog.open) {
+      error.hidden = false;
+      speed.disabled = true;
+    }
   });
 
   function openSharedMoment() {
