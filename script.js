@@ -1,20 +1,4 @@
 const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-const portrait = document.querySelector('.contact-portrait');
-const portraitMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-
-portrait.addEventListener('pointermove', (event) => {
-  if (!portraitMotion.matches || event.pointerType !== 'mouse') return;
-  const bounds = portrait.getBoundingClientRect();
-  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-  portrait.style.setProperty('--tilt-x', `${-y * 12}deg`);
-  portrait.style.setProperty('--tilt-y', `${x * 14}deg`);
-});
-
-portrait.addEventListener('pointerleave', () => {
-  portrait.style.removeProperty('--tilt-x');
-  portrait.style.removeProperty('--tilt-y');
-});
 
 if (motion.matches && 'IntersectionObserver' in window) {
   const revealObserver = new IntersectionObserver((entries, observer) => {

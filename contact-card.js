@@ -1,10 +1,10 @@
 (() => {
-  const card = document.querySelector('.about-card');
-  const rotation = card.querySelector('.about-card-rotation');
-  const front = card.querySelector('.about-card-front');
-  const back = card.querySelector('.about-card-back');
-  const flip = card.querySelector('.about-card-flip');
-  const returnButton = card.querySelector('.about-card-return');
+  const card = document.querySelector('.contact-card');
+  const rotation = card.querySelector('.contact-card-rotation');
+  const front = card.querySelector('.contact-card-front');
+  const back = card.querySelector('.contact-card-back');
+  const flip = card.querySelector('.contact-card-flip');
+  const returnButton = card.querySelector('.contact-card-return');
   const stage = card.querySelector('.avatar-stage');
   const canvas = stage.querySelector('canvas');
   const fallback = stage.querySelector('.avatar-fallback');
