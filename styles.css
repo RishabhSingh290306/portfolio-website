@@ -1,4 +1,11 @@
 @font-face {
+  font-family: Dancing Script;
+  src: url("assets/fonts/dancing-script-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
   font-family: Barlow Condensed;
   src: url("assets/fonts/barlow-condensed-700.woff2") format("woff2");
   font-weight: 700;
@@ -100,7 +107,7 @@ img { display: block; max-width: 100%; }
 
 .wordmark {
   width: fit-content;
-  font: 600 clamp(1.05rem, 2vw, 1.3rem) / 1.2 var(--body);
+  font: 600 clamp(1.55rem, 2.5vw, 2.1rem) / 1.25 "Dancing Script", "Segoe Script", cursive;
   white-space: nowrap;
 }
 
