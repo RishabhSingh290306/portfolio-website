@@ -20,7 +20,13 @@
       <nav class="main-nav" aria-label="Main navigation">
         <a href="#work">Work</a>
         <a href="#about">About</a>
-        <a href="#contact">Contact</a>
+        <a class="contact-avatar" href="#contact" aria-label="Say hi to Rishabh">
+          <picture class="contact-avatar-portrait">
+            <source media="(prefers-reduced-motion: no-preference)" srcset="assets/contact-wave.webp">
+            <img src="assets/contact-avatar.webp" width="192" height="192" alt="">
+          </picture>
+          <span>Say hi</span>
+        </a>
       </nav>
       <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
         <span class="theme-light" aria-hidden="true">Light</span>
