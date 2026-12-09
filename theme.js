@@ -1,0 +1,37 @@
+(() => {
+  const root = document.documentElement;
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const preferenceKey = 'portfolio-theme';
+
+  try {
+    const saved = localStorage.getItem(preferenceKey);
+    if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+  } catch {
+    // The theme switch still works when local storage is unavailable.
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.querySelector('.theme-toggle');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : systemTheme.matches;
+
+    function updateSwitch() {
+      button.setAttribute('aria-pressed', String(isDark()));
+      themeColor.content = getComputedStyle(document.querySelector('.site-header')).backgroundColor;
+    }
+
+    button.addEventListener('click', () => {
+      root.dataset.theme = isDark() ? 'light' : 'dark';
+      updateSwitch();
+      try {
+        localStorage.setItem(preferenceKey, root.dataset.theme);
+      } catch {
+        // The selection remains in effect for this page.
+      }
+    });
+
+    systemTheme.addEventListener('change', updateSwitch);
+    updateSwitch();
+    button.hidden = false;
+  });
+})();
