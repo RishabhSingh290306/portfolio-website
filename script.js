@@ -91,11 +91,6 @@ const video = dialog.querySelector('video');
 const title = dialog.querySelector('#video-title');
 const error = dialog.querySelector('.video-error');
 const externalLink = error.querySelector('a');
-const chapters = dialog.querySelector('.video-chapters');
-const shareButton = dialog.querySelector('.share-moment');
-const shareField = dialog.querySelector('.share-field');
-const shareInput = shareField.querySelector('input');
-const shareStatus = dialog.querySelector('.share-status');
 const videoLinks = [...document.querySelectorAll('[data-video-id]')];
 let opener;
 let pendingStart;
@@ -110,17 +105,12 @@ document.querySelectorAll('.hero-image, .project-media img').forEach((image) => 
 if (typeof dialog.showModal === 'function') {
   function openPlayer(link, startTime = null) {
     const session = ++playerSession;
-    const featured = link.dataset.videoId === 'featured';
     const animateOpening = startTime === null && !dialog.open && motion.matches;
     opener = link;
     pendingStart = startTime;
     title.textContent = link.dataset.title;
     externalLink.href = link.href;
     error.hidden = true;
-    chapters.hidden = !featured;
-    shareButton.disabled = true;
-    shareField.hidden = true;
-    shareStatus.textContent = '';
     dialog.classList.toggle('is-opening', animateOpening);
     video.controls = !animateOpening;
     video.poster = link.dataset.poster;
@@ -159,37 +149,10 @@ if (typeof dialog.showModal === 'function') {
       video.currentTime = Math.min(pendingStart, lastFrame);
       pendingStart = null;
     }
-    shareButton.disabled = false;
   });
 
   video.addEventListener('error', () => {
-    if (dialog.open) {
-      error.hidden = false;
-      chapters.hidden = true;
-      shareButton.disabled = true;
-    }
-  });
-
-  shareButton.addEventListener('click', async () => {
-    const seconds = Math.floor(video.currentTime);
-    const source = opener;
-    const localFile = location.protocol === 'file:';
-    const url = new URL(localFile ? source.href : location.href);
-    url.hash = localFile ? `t=${seconds}` : new URLSearchParams({ watch: source.dataset.videoId, t: seconds });
-    shareInput.value = url.href;
-    try {
-      await navigator.clipboard.writeText(shareInput.value);
-      if (dialog.open && opener === source) {
-        shareField.hidden = true;
-        shareStatus.textContent = 'Link copied.';
-      }
-    } catch {
-      if (dialog.open && opener === source) {
-        shareField.hidden = false;
-        shareInput.focus();
-        shareInput.select();
-      }
-    }
+    if (dialog.open) error.hidden = false;
   });
 
   function openSharedMoment() {
@@ -201,13 +164,6 @@ if (typeof dialog.showModal === 'function') {
 
   window.addEventListener('hashchange', openSharedMoment);
   openSharedMoment();
-
-  chapters.querySelectorAll('[data-seek]').forEach((marker) => {
-    marker.addEventListener('click', () => {
-      const time = Number(marker.dataset.seek);
-      video.currentTime = Number.isFinite(video.duration) ? Math.min(time, video.duration) : time;
-    });
-  });
 
   dialog.addEventListener('close', () => {
     if (dialog.open) return;

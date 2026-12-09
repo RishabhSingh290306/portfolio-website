@@ -8,6 +8,7 @@
   <title>Rishabh Singh — Video Editor</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/barlow-condensed-700-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="theme.js"></script>
   <script src="script.js" defer></script>
@@ -45,7 +46,7 @@
       </a>
       <div class="hero-inner shell">
         <div class="hero-copy">
-          <p class="eyebrow hero-label"><span class="red-dot" aria-hidden="true"></span> Independent video editor</p>
+          <p class="eyebrow hero-label"><span class="hero-dot" aria-hidden="true"></span> Independent video editor</p>
           <h1 class="display hero-title" id="hero-title">Cut to<br><em>feel.</em></h1>
           <p class="hero-description">I’m Rishabh Singh. I edit stories that stay with you after the screen goes dark.</p>
           <a class="reel-button" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838624/IMG_7706_1_ilnrxp.mp4" data-video-id="featured" data-title="Featured reel" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_9,w_1200,q_auto/v1796838624/IMG_7706_1_ilnrxp.jpg">
@@ -204,19 +205,6 @@
       <form method="dialog"><button class="close-video" aria-label="Close video" autofocus>×</button></form>
     </div>
     <video controls playsinline preload="metadata"></video>
-    <div class="video-actions">
-      <div class="video-chapters" hidden>
-        <span>Jump to</span>
-        <button type="button" data-seek="0">0:00 <span>Start</span></button>
-        <button type="button" data-seek="9">0:09 <span>Featured frame</span></button>
-      </div>
-      <button class="share-moment" type="button" disabled>Copy link to this moment</button>
-    </div>
-    <label class="share-field" hidden>
-      <span>Share link</span>
-      <input type="text" readonly>
-    </label>
-    <span class="share-status" role="status"></span>
     <p class="video-error" hidden>Playback is unavailable. <a target="_blank" rel="noopener noreferrer">Open the reel on Cloudinary</a>.</p>
   </dialog>
 </body>
