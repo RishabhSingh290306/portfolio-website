@@ -622,14 +622,39 @@ img { display: block; max-width: 100%; }
 
 .contact-card-back {
   transform: rotateY(180deg);
-  background: radial-gradient(ellipse at 55% 38%, #805849, #302621 51%, #161412 96%);
+  background: #161715;
 }
 
-.avatar-stage { inset-block-end: 3.6rem; background: transparent; }
+.avatar-stage { inset-block-end: 3rem; overflow: hidden; isolation: isolate; background: transparent; }
+.avatar-studio {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% center;
+}
+
+.avatar-stage::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #100e0c55, transparent 65%), linear-gradient(0deg, #0b0c0c91, transparent 24%);
+  content: "";
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .avatar-studio {
+    transform: translate(var(--studio-x, 0px), var(--studio-y, 0px)) scale(1.04);
+    transition: transform 240ms ease-out;
+  }
+}
+
 .avatar-stage canvas { display: block; width: 100%; height: 100%; }
 .avatar-stage canvas[hidden], .avatar-fallback[hidden] { display: none; }
-.avatar-fallback { position: absolute; inset: 8% 4% auto; width: 92%; height: 80%; object-fit: contain; }
-.avatar-wave-label { inset: auto 1rem 0.25rem; text-align: center; }
+.avatar-fallback { position: absolute; inset: 18% auto auto 0; width: 77%; height: 70%; object-fit: contain; }
+.avatar-wave-label { inset: auto 0.8rem 0.8rem auto; text-align: center; }
 .avatar-stage:hover .avatar-wave-label { border-color: var(--red); }
 
 .contact-card-return {

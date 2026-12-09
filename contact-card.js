@@ -90,12 +90,19 @@
   flip.addEventListener('click', () => setFlipped(true));
   returnButton.addEventListener('click', () => setFlipped(false));
   stage.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse') return;
+    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
     const bounds = stage.getBoundingClientRect();
-    avatar?.look(2 * (event.clientX - bounds.left) / bounds.width - 1,
-      1 - 2 * (event.clientY - bounds.top) / bounds.height);
+    const x = 2 * (event.clientX - bounds.left) / bounds.width - 1;
+    const y = 1 - 2 * (event.clientY - bounds.top) / bounds.height;
+    stage.style.setProperty('--studio-x', `${-x * 4}px`);
+    stage.style.setProperty('--studio-y', `${y * 3}px`);
+    avatar?.look(x, y);
   });
-  stage.addEventListener('pointerleave', () => avatar?.lookAway());
+  stage.addEventListener('pointerleave', () => {
+    stage.style.removeProperty('--studio-x');
+    stage.style.removeProperty('--studio-y');
+    avatar?.lookAway();
+  });
   stage.addEventListener('click', () => {
     if (avatar) avatar.wave();
     else waveFallback();
@@ -112,31 +119,42 @@ function createAvatar(canvas, stage, T, motionPreference) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
-  camera.position.set(0.17, 1.35, 4.5);
-  camera.lookAt(0.17, 0.89, 0);
+  camera.position.set(0.29, 1.36, 4.5);
+  camera.lookAt(0.29, 0.92, 0);
 
-  scene.add(new T.AmbientLight(0xffebde, 1.35));
-  const key = new T.DirectionalLight(0xffdfc2, 2.55);
-  const fill = new T.DirectionalLight(0xc5d6ff, 0.75);
-  const rim = new T.DirectionalLight(0xffb27e, 2.35);
-  key.position.set(-3, 4, 4);
-  fill.position.set(3, 1, 3);
+  scene.add(new T.AmbientLight(0xe2e6ff, 0.95));
+  const key = new T.DirectionalLight(0xffdcc0, 2.6);
+  const fill = new T.DirectionalLight(0x9fc5ff, 1.75);
+  const rim = new T.DirectionalLight(0xffb27e, 2.45);
+  key.position.set(-3, 4, 4.5);
+  fill.position.set(3, 1.6, 2.8);
   rim.position.set(1, 2, -3);
   scene.add(key, fill, rim);
 
   const shape = new T.SphereGeometry(1, 24, 16);
-  const skin = new T.MeshStandardMaterial({ color: '#a7694b', roughness: 0.56 });
-  const fleece = new T.MeshStandardMaterial({ color: '#222227', roughness: 0.88 });
+  const headShape = new T.SphereGeometry(1, 40, 28);
+  const headVertices = headShape.attributes.position;
+  for (let index = 0; index < headVertices.count; index++) {
+    const height = headVertices.getY(index);
+    if (height >= 0) continue;
+    headVertices.setX(index, headVertices.getX(index) * (1 + height * 0.24));
+    headVertices.setZ(index, headVertices.getZ(index) + height * height * 0.19);
+  }
+  headShape.computeVertexNormals();
+  const skin = new T.MeshStandardMaterial({ color: '#9f6450', roughness: 0.61 });
+  const fleece = new T.MeshStandardMaterial({ color: '#232529', roughness: 0.9 });
   const ribbing = new T.MeshStandardMaterial({ color: '#151517', roughness: 0.83 });
   const hair = new T.MeshStandardMaterial({ color: '#241a18', roughness: 0.7 });
-  const white = new T.MeshStandardMaterial({ color: '#e6d6cb', roughness: 0.4 });
-  const iris = new T.MeshStandardMaterial({ color: '#31221d', roughness: 0.35 });
-  const lips = new T.MeshStandardMaterial({ color: '#6c372b', roughness: 0.72 });
-  const cord = new T.MeshStandardMaterial({ color: '#727076', roughness: 0.74 });
+  const curlShade = new T.MeshStandardMaterial({ color: '#342621', roughness: 0.62 });
+  const white = new T.MeshStandardMaterial({ color: '#ded0c5', roughness: 0.5 });
+  const iris = new T.MeshStandardMaterial({ color: '#583b2d', roughness: 0.36 });
+  const pupil = new T.MeshStandardMaterial({ color: '#181113', roughness: 0.25 });
+  const lips = new T.MeshStandardMaterial({ color: '#743c36', roughness: 0.72 });
+  const cord = new T.MeshStandardMaterial({ color: '#676772', roughness: 0.74 });
   const earring = new T.MeshStandardMaterial({ color: '#b9a284', metalness: 0.6, roughness: 0.28 });
 
-  function oval(parent, material, position, scale) {
-    const mesh = new T.Mesh(shape, material);
+  function oval(parent, material, position, scale, geometry = shape) {
+    const mesh = new T.Mesh(geometry, material);
     mesh.position.set(...position);
     mesh.scale.set(...scale);
     parent.add(mesh);
@@ -151,29 +169,38 @@ function createAvatar(canvas, stage, T, motionPreference) {
 
   const body = new T.Group();
   scene.add(body);
-  oval(body, fleece, [0, 0.38, -0.04], [0.45, 0.61, 0.3]);
-  oval(body, fleece, [0, 0.88, -0.12], [0.34, 0.23, 0.24]);
-  oval(body, ribbing, [0, 0.86, 0.065], [0.28, 0.11, 0.21]);
+  oval(body, fleece, [0, 0.25, -0.05], [0.455, 0.72, 0.3]);
+  oval(body, fleece, [0, 0.88, -0.14], [0.328, 0.214, 0.233]);
+  oval(body, ribbing, [0, 0.853, 0.03], [0.215, 0.075, 0.155]);
   oval(body, skin, [0, 0.96, 0.045], [0.14, 0.19, 0.135]);
+  line(body, ribbing, [[-0.28, 0.821, 0.105], [-0.153, 0.802, 0.178], [0, 0.774, 0.181], [0.153, 0.802, 0.178], [0.28, 0.821, 0.105]], 0.023);
+  line(body, ribbing, [[-0.24, 0.26, 0.208], [-0.188, 0.35, 0.226], [0, 0.365, 0.247], [0.188, 0.35, 0.226], [0.24, 0.26, 0.208]], 0.008);
 
   const head = new T.Group();
   head.position.set(0, 0.99, 0.035);
   body.add(head);
-  oval(head, skin, [0, 0.24, 0], [0.28, 0.34, 0.24]);
-  oval(head, skin, [0, 0.115, 0.075], [0.207, 0.179, 0.17]);
-  oval(head, skin, [0.011, 0.237, 0.26], [0.048, 0.064, 0.059]);
-  line(head, lips, [[-0.066, 0.151, 0.236], [0.005, 0.138, 0.249], [0.065, 0.153, 0.236]], 0.011);
+  oval(head, skin, [0, 0.24, 0], [0.28, 0.34, 0.24], headShape);
+  oval(head, skin, [0.004, 0.263, 0.229], [0.034, 0.057, 0.039]);
+  oval(head, skin, [0.007, 0.225, 0.252], [0.047, 0.036, 0.047]);
+  line(head, lips, [[-0.058, 0.151, 0.23], [0.003, 0.143, 0.24], [0.06, 0.155, 0.232]], 0.0075);
 
   const eyeGroups = [-1, 1].map((side) => {
     oval(head, skin, [side * 0.276, 0.227, -0.008], [0.067, 0.085, 0.052]);
-    line(head, hair, [[side * 0.052, 0.355, 0.212], [side * 0.105, 0.366, 0.226], [side * 0.153, 0.352, 0.199]], 0.013);
+    oval(head, lips, [side * 0.3, 0.229, 0.031], [0.024, 0.044, 0.009]);
+    line(head, hair, [[side * 0.052, 0.345, 0.223], [side * 0.105, 0.355, 0.218], [side * 0.153, 0.345, 0.192]], 0.009);
     line(body, cord, [[side * 0.091, 0.84, 0.26], [side * 0.123, 0.72, 0.265], [side * 0.138, 0.61, 0.253]], 0.009);
     const eye = new T.Group();
-    eye.position.set(side * 0.104, 0.296, 0.217);
+    eye.position.set(side * 0.105, 0.294, 0.215);
     head.add(eye);
-    oval(eye, white, [0, 0, 0], [0.055, 0.033, 0.024]);
-    oval(eye, iris, [0.004, 0, 0.022], [0.026, 0.028, 0.014]);
-    return eye;
+    oval(eye, white, [0, 0, 0], [0.049, 0.024, 0.021]);
+    line(eye, hair, [[-0.044, 0.003, 0.007], [0, 0.022, 0.015], [0.043, 0.005, 0.006]], 0.0045);
+
+    const gaze = new T.Group();
+    eye.add(gaze);
+    oval(gaze, iris, [0, 0, 0.019], [0.021, 0.022, 0.012]);
+    oval(gaze, pupil, [0, 0, 0.028], [0.0115, 0.013, 0.006]);
+    oval(gaze, white, [-0.005, 0.007, 0.033], [0.004, 0.004, 0.003]);
+    return { eye, gaze };
   });
 
   const stud = new T.Mesh(new T.TorusGeometry(0.016, 0.006, 8, 16), earring);
@@ -181,17 +208,20 @@ function createAvatar(canvas, stage, T, motionPreference) {
   head.add(stud);
   oval(head, hair, [-0.012, 0.459, -0.035], [0.297, 0.166, 0.246]);
 
-  for (let curl = 0; curl < 44; curl++) {
+  for (let curl = 0; curl < 55; curl++) {
     const angle = curl * 2.39996;
-    const radius = Math.sqrt(curl / 44);
+    const radius = Math.sqrt(curl / 55);
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
     const height = 0.44 + 0.148 * Math.sqrt(1 - radius * radius);
-    const size = 0.05 + (curl % 9) * 0.004;
-    oval(head, hair, [x * 0.254 - 0.009, height, z * 0.211 + 0.01], [size, size * 0.79, size * 0.9]);
+    const size = 0.044 + (curl % 9) * 0.004;
+    const tuft = oval(head, curl % 5 === 0 ? curlShade : hair,
+      [x * 0.255 - 0.009, height, z * 0.219 + 0.01], [size, size * 0.78, size * 0.9]);
+    tuft.rotation.z = Math.sin(angle) * 0.63;
   }
-  oval(head, hair, [-0.15, 0.438, 0.187], [0.109, 0.076, 0.071]);
-  oval(head, hair, [0.126, 0.431, 0.173], [0.091, 0.073, 0.078]);
+  oval(head, hair, [-0.155, 0.432, 0.171], [0.088, 0.06, 0.068]).rotation.z = -0.24;
+  oval(head, curlShade, [-0.08, 0.461, 0.198], [0.074, 0.053, 0.064]).rotation.z = 0.35;
+  oval(head, hair, [0.113, 0.444, 0.177], [0.08, 0.068, 0.073]).rotation.z = -0.38;
 
   const shoulder = new T.Vector3(0.32, 0.72, 0);
   const elbow = new T.Vector3();
@@ -215,6 +245,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
   const restingLower = oval(body, fleece, [0, 0, 0], [1, 1, 1]);
   positionSleeve(restingUpper, new T.Vector3(-0.31, 0.72, 0), new T.Vector3(-0.47, 0.32, 0.03), 0.142, 0.06);
   positionSleeve(restingLower, new T.Vector3(-0.47, 0.32, 0.03), new T.Vector3(-0.4, 0.08, 0.13), 0.112, 0.055);
+  oval(body, skin, [-0.408, 0.017, 0.139], [0.054, 0.075, 0.048]).rotation.z = 0.16;
 
   const hand = new T.Group();
   body.add(hand);
@@ -262,7 +293,10 @@ function createAvatar(canvas, stage, T, motionPreference) {
 
     if (still) {
       head.rotation.set(0, 0, 0);
-      eyeGroups.forEach((eye) => { eye.scale.y = 1; });
+      eyeGroups.forEach(({ eye, gaze }) => {
+        eye.scale.y = 1;
+        gaze.position.set(0, 0, 0);
+      });
       body.position.y = 0;
       poseArm(raised ? 1 : 0, 0);
     } else {
@@ -278,12 +312,17 @@ function createAvatar(canvas, stage, T, motionPreference) {
       const aimX = gaze?.x ?? Math.sin(time * 0.85) * 0.57;
       const aimY = gaze?.y ?? Math.sin(time * 1.1) * 0.24;
       const easing = 1 - Math.exp(-8 * delta);
-      head.rotation.y += (aimX * 0.49 - head.rotation.y) * easing;
-      head.rotation.x += (-aimY * 0.24 - head.rotation.x) * easing;
-      head.rotation.z = -aimX * 0.06;
+      const nod = lift * Math.sin(elapsed * Math.PI * 2.2) * 0.07;
+      head.rotation.y += (aimX * 0.39 - head.rotation.y) * easing;
+      head.rotation.x += (-aimY * 0.19 + nod - head.rotation.x) * easing;
+      head.rotation.z = -head.rotation.y * 0.13;
       body.position.y = Math.sin(time * 2.1) * 0.008;
       const blink = 1 - 0.93 * Math.max(0, 1 - Math.abs(time % 4.6 - 4.4) / 0.09);
-      eyeGroups.forEach((eye) => { eye.scale.y = blink; });
+      eyeGroups.forEach(({ eye, gaze }) => {
+        eye.scale.y = blink;
+        gaze.position.x += (aimX * 0.009 - gaze.position.x) * easing;
+        gaze.position.y += (aimY * 0.004 - gaze.position.y) * easing;
+      });
     }
     renderer.render(scene, camera);
   }
@@ -300,7 +339,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
     const height = stage.clientHeight;
     if (!width || !height) return;
     const aspect = width / height;
-    const span = Math.max(1.95, 1.98 / aspect);
+    const span = Math.max(2.07, 2.17 / aspect);
     camera.top = span / 2;
     camera.bottom = -camera.top;
     camera.right = camera.top * aspect;
