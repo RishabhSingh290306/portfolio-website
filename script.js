@@ -99,6 +99,7 @@ const shareStatus = dialog.querySelector('.share-status');
 const videoLinks = [...document.querySelectorAll('[data-video-id]')];
 let opener;
 let pendingStart;
+let playerSession = 0;
 
 document.querySelectorAll('.hero-image, .project-media img').forEach((image) => {
   const hideUnavailablePoster = () => { image.hidden = true; };
@@ -108,24 +109,38 @@ document.querySelectorAll('.hero-image, .project-media img').forEach((image) => 
 
 if (typeof dialog.showModal === 'function') {
   function openPlayer(link, startTime = null) {
+    const session = ++playerSession;
+    const featured = link.dataset.videoId === 'featured';
+    const animateOpening = featured && startTime === null && !dialog.open && motion.matches;
     opener = link;
     pendingStart = startTime;
     title.textContent = link.dataset.title;
     externalLink.href = link.href;
     error.hidden = true;
-    chapters.hidden = link.dataset.videoId !== 'featured';
+    chapters.hidden = !featured;
     shareButton.disabled = true;
     shareField.hidden = true;
     shareStatus.textContent = '';
+    dialog.classList.toggle('is-opening', animateOpening);
+    video.controls = !animateOpening;
     video.poster = link.dataset.poster;
     video.src = link.href;
     video.load();
     if (!dialog.open) dialog.showModal();
-    if (startTime === null) {
-      video.play().catch(() => {
+    if (startTime !== null) return;
+
+    function beginPlayback() {
+      if (session !== playerSession || !dialog.open) return;
+      dialog.classList.remove('is-opening');
+      video.controls = true;
+      if (!video.error && video.paused) video.play().catch(() => {
         // Native controls remain available if the browser blocks autoplay.
       });
     }
+
+    const opening = animateOpening && dialog.getAnimations().find((animation) => animation.animationName === 'open-featured-reel');
+    if (opening) opening.finished.then(beginPlayback, beginPlayback);
+    else beginPlayback();
   }
 
   videoLinks.forEach((link) => {
@@ -195,6 +210,9 @@ if (typeof dialog.showModal === 'function') {
   });
 
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    playerSession++;
+    dialog.classList.remove('is-opening');
     video.pause();
     video.removeAttribute('src');
     video.removeAttribute('poster');
