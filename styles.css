@@ -314,6 +314,7 @@ img { display: block; max-width: 100%; }
 .project-media img { transition: transform 550ms cubic-bezier(.2,.75,.3,1); }
 .hero-image[hidden], .project-media img[hidden] { display: none; }
 .project-media:hover img { transform: scale(1.055); }
+.project-preview-image { position: absolute; inset: 0; }
 
 .project-play {
   position: absolute;
@@ -339,6 +340,60 @@ img { display: block; max-width: 100%; }
 .project-caption { padding-top: 0.85rem; }
 
 .project-caption h3 { font: 700 clamp(1.8rem, 3.5vw, 3rem) / 1 var(--display); text-transform: uppercase; }
+
+.frame-control, .grade-control {
+  display: grid;
+  grid-template-columns: auto minmax(2rem, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.frame-control[hidden], .video-chapters[hidden] { display: none; }
+.frame-control output { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.frame-control input, .grade-control input { width: 100%; margin: 0; accent-color: var(--red-on-paper); }
+
+.cut-notes {
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.cut-notes summary, .project-brief summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.7rem;
+  min-height: 2.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cut-notes summary::-webkit-details-marker, .project-brief summary::-webkit-details-marker { display: none; }
+.cut-notes summary span::before, .project-brief summary span::before { content: "+"; color: var(--red-on-paper); font-size: 1.2rem; }
+.cut-notes[open] summary span::before, .project-brief[open] summary span::before { content: "−"; }
+.cut-notes p { padding-bottom: 1rem; max-width: 35rem; color: var(--muted); }
+
+.grade-comparison { border-top: 1px solid var(--line); }
+.grade-comparison .work-intro { margin-top: 1rem; }
+.grade-stage {
+  --raw-share: 50%;
+  position: relative;
+  overflow: hidden;
+  margin-top: 1.5rem;
+  background: var(--ink);
+}
+
+.grade-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.grade-raw { clip-path: inset(0 calc(100% - var(--raw-share)) 0 0); }
+.grade-edge { position: absolute; inset-block: 0; left: var(--raw-share); width: 2px; background: var(--paper); }
 
 .about { border-top: 1px solid var(--line); background: var(--surface); }
 
@@ -394,6 +449,44 @@ img { display: block; max-width: 100%; }
 .contact-link-title { font: 700 1.65rem / 1 var(--display); text-transform: uppercase; }
 .contact-link-detail { grid-row: 2; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
 .contact-link .arrow-diagonal { grid-column: 2; grid-row: 1 / span 2; color: var(--red-on-paper); }
+
+.project-brief { max-width: 33rem; margin-top: 0.9rem; border-bottom: 1px solid var(--line); }
+
+.brief-form {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.6rem 0 1rem;
+}
+
+.brief-form label { color: var(--muted); font-size: 0.85rem; }
+.brief-form :is(select, input:not([type="hidden"]), textarea) {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0.4rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--page-text);
+  font: inherit;
+}
+
+.brief-form textarea { resize: vertical; }
+
+.brief-submit {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--page-text);
+  background: var(--page-text);
+  color: var(--page-bg);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.brief-submit:hover { background: var(--surface); color: var(--page-text); }
+.brief-submit .arrow-diagonal { margin-left: 0.3rem; }
 
 .contact-portrait {
   width: min(100%, 26rem);
@@ -466,6 +559,18 @@ body:has(.video-dialog[open]) { overflow: hidden; }
 
 .close-video:hover { color: var(--red); }
 .video-dialog video { display: block; width: 100%; max-height: 68svh; aspect-ratio: 3 / 2; background: black; }
+.video-chapters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.7rem; font-size: 0.8rem; }
+.video-chapters > span { margin-right: 0.2rem; color: #c4bdb1; }
+.video-chapters button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #ffffff50;
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+}
+.video-chapters button span { margin-left: 0.25rem; color: #d7ccc0; }
+.video-chapters button:hover { border-color: var(--red); }
 .video-error { margin-top: 0.55rem; font-size: 0.8rem; }
 .video-error a { text-decoration: underline; }
 

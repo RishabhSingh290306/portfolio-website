@@ -65,20 +65,53 @@
         <p class="work-intro">These vlogs show how I use pacing and small details to turn everyday moments into stories worth following.</p>
       </div>
       <div class="work-grid">
-        <article class="project reveal">
+        <article class="project reveal" data-preview-times="0,20,40,60,80.5">
           <a class="project-media" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838326/AQN5B_SI6X8fCI4BLmqBi8oFNrvLrGqWBYZ8Ve3PkJFVAwLRJ7A8AJmWMv0ISCMFwJVBhBPmpNT0GHahKa54jhAG7MyqkKv3s1JprpY_luoe3j.mp4" data-title="Vlog 01" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_80.5,w_800,q_auto/v1796838326/AQN5B_SI6X8fCI4BLmqBi8oFNrvLrGqWBYZ8Ve3PkJFVAwLRJ7A8AJmWMv0ISCMFwJVBhBPmpNT0GHahKa54jhAG7MyqkKv3s1JprpY_luoe3j.jpg" aria-label="Play Vlog 01">
             <img src="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_80.5,w_800,q_auto/v1796838326/AQN5B_SI6X8fCI4BLmqBi8oFNrvLrGqWBYZ8Ve3PkJFVAwLRJ7A8AJmWMv0ISCMFwJVBhBPmpNT0GHahKa54jhAG7MyqkKv3s1JprpY_luoe3j.jpg" alt="" loading="lazy">
             <span class="project-play"><span class="play-icon" aria-hidden="true"></span></span>
           </a>
           <div class="project-caption"><h3>Vlog 01</h3></div>
+          <div class="frame-control" hidden>
+            <span>Preview frames</span>
+            <input type="range" min="0" value="4" aria-label="Preview frames from Vlog 01">
+            <output>1:20.5</output>
+          </div>
+          <details class="cut-notes">
+            <summary>Behind the Cut <span aria-hidden="true"></span></summary>
+            <p>In a vlog, I look for the moments that move the story forward. I give those beats room and keep the transitions between them tight.</p>
+          </details>
         </article>
-        <article class="project reveal">
+        <article class="project reveal" data-preview-times="0,16,32,48,64.5">
           <a class="project-media" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838309/AQN6SR_ifh-4sbik1LQcjvpV7tNMRBp6gHkPW154QYcKefPXzLvNX0GdSd1of1_SXehLVC09a8wbiGAkJTf6FNqoEWbvolqCZX40MW0_eaxap9.mp4" data-title="Vlog 02" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_64.5,w_800,q_auto/v1796838309/AQN6SR_ifh-4sbik1LQcjvpV7tNMRBp6gHkPW154QYcKefPXzLvNX0GdSd1of1_SXehLVC09a8wbiGAkJTf6FNqoEWbvolqCZX40MW0_eaxap9.jpg" aria-label="Play Vlog 02">
             <img src="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_64.5,w_800,q_auto/v1796838309/AQN6SR_ifh-4sbik1LQcjvpV7tNMRBp6gHkPW154QYcKefPXzLvNX0GdSd1of1_SXehLVC09a8wbiGAkJTf6FNqoEWbvolqCZX40MW0_eaxap9.jpg" alt="" loading="lazy">
             <span class="project-play"><span class="play-icon" aria-hidden="true"></span></span>
           </a>
           <div class="project-caption"><h3>Vlog 02</h3></div>
+          <div class="frame-control" hidden>
+            <span>Preview frames</span>
+            <input type="range" min="0" value="4" aria-label="Preview frames from Vlog 02">
+            <output>1:04.5</output>
+          </div>
+          <details class="cut-notes">
+            <summary>Behind the Cut <span aria-hidden="true"></span></summary>
+            <p>A small gesture or reaction can tell you how a moment felt. I look for those details and decide where a cut will draw the most attention to them.</p>
+          </details>
         </article>
+      </div>
+    </section>
+
+    <section class="section grade-comparison shell" aria-labelledby="grade-title" data-raw-src="" data-final-src="" hidden>
+      <h2 class="display" id="grade-title">Raw to final<span>.</span></h2>
+      <p class="work-intro">Compare the original frame with the final color grade.</p>
+      <div class="grade-stage">
+        <img class="grade-final" alt="Final graded frame">
+        <img class="grade-raw" alt="Original ungraded frame">
+        <span class="grade-edge" aria-hidden="true"></span>
+      </div>
+      <div class="grade-control">
+        <span aria-hidden="true">Raw</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Reveal more of the raw frame" aria-valuetext="50% raw, 50% final">
+        <span aria-hidden="true">Final</span>
       </div>
     </section>
 
@@ -115,6 +148,29 @@
                 <span class="arrow-diagonal" aria-hidden="true"></span>
               </a>
             </div>
+            <details class="project-brief" hidden>
+              <summary>Start a project brief <span aria-hidden="true"></span></summary>
+              <form class="brief-form" action="https://mail.google.com/mail/" method="get" target="_blank" rel="noopener">
+                <input type="hidden" name="view" value="cm">
+                <input type="hidden" name="fs" value="1">
+                <input type="hidden" name="to" value="rishix290306@gmail.com">
+                <input type="hidden" name="su">
+                <input type="hidden" name="body">
+                <label for="brief-type">Project type</label>
+                <select id="brief-type" required>
+                  <option value="">Choose a project type</option>
+                  <option>Vlog</option>
+                  <option>Short-form video</option>
+                  <option>Brand or product video</option>
+                  <option>Other video edit</option>
+                </select>
+                <label for="brief-deadline">Target date (optional)</label>
+                <input id="brief-deadline" type="date">
+                <label for="brief-message">What are you working on?</label>
+                <textarea id="brief-message" rows="4" maxlength="700" required></textarea>
+                <button class="brief-submit" type="submit">Open Gmail draft <span class="arrow-diagonal" aria-hidden="true"></span></button>
+              </form>
+            </details>
           </div>
           <figure class="contact-portrait">
             <div class="portrait-frame">
@@ -136,6 +192,11 @@
       <form method="dialog"><button class="close-video" aria-label="Close video" autofocus>×</button></form>
     </div>
     <video controls playsinline preload="metadata"></video>
+    <div class="video-chapters" hidden>
+      <span>Jump to</span>
+      <button type="button" data-seek="0">0:00 <span>Start</span></button>
+      <button type="button" data-seek="9">0:09 <span>Featured frame</span></button>
+    </div>
     <p class="video-error" hidden>Playback is unavailable. <a target="_blank" rel="noopener noreferrer">Open the reel on Cloudinary</a>.</p>
   </dialog>
 </body>
