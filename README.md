@@ -14,6 +14,6 @@ Open the site's root page. For a quick smoke check from a second terminal, run `
 
 ## Add your work
 
-The three reels stream from Cloudinary, so visitors need an internet connection for videos and thumbnails. To swap a reel, update its `href` and `data-poster` in `index.html`, along with the project thumbnail. The featured reel appears in both the hero and Selected Work. Update both links when changing it. Use `data-title` for the player title and update the associated project heading and accessible link label when renaming a reel.
+The three reels stream from Cloudinary, so visitors need an internet connection for videos and thumbnails. To swap a reel, update its `href` and `data-poster` in `index.html`, along with the project thumbnail. The featured reel is linked from the clickable hero still, the hero play button, and the first card in Selected Work. Update all three links and the hero image when replacing it. Use `data-title` for the player title and update the associated project heading and accessible link label when renaming a reel.
 
 The contact button links to `@rishi2903_` on Instagram. Edit the link and handle in the contact section if your account changes.

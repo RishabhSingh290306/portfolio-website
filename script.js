@@ -20,7 +20,7 @@ const error = dialog.querySelector('.video-error');
 const externalLink = error.querySelector('a');
 let opener;
 
-document.querySelectorAll('.project-media img').forEach((image) => {
+document.querySelectorAll('.hero-image, .project-media img').forEach((image) => {
   const hideUnavailablePoster = () => { image.hidden = true; };
   image.addEventListener('error', hideUnavailablePoster, { once: true });
   if (image.complete && !image.naturalWidth) hideUnavailablePoster();
