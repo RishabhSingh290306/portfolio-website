@@ -5,6 +5,7 @@
   const back = card.querySelector('.contact-card-back');
   const flip = card.querySelector('.contact-card-flip');
   const returnButton = card.querySelector('.contact-card-return');
+  const chatToggle = card.querySelector('.avatar-chat-toggle');
   const stage = card.querySelector('.avatar-stage');
   const canvas = stage.querySelector('canvas');
   const fallback = stage.querySelector('.avatar-fallback');
@@ -17,9 +18,25 @@
   let loadingViewer;
   let avatar;
   let fallbackWaves = 0;
+  let pointer;
+  let speaking = false;
+  const chat = initAvatarChat(document.querySelector('.avatar-chat'), chatToggle, {
+    onReply(wave) {
+      avatar?.react();
+      if (wave) {
+        if (avatar) avatar.wave();
+        else waveFallback();
+      }
+    },
+    onVoice(active) {
+      speaking = active;
+      avatar?.speak(active);
+    }
+  });
 
   function updateActivity() {
     avatar?.setActive(flipped && !back.inert && inView && !document.hidden);
+    followPointer();
   }
 
   if ('IntersectionObserver' in window) {
@@ -52,6 +69,7 @@
       document.head.append(library);
     }).then(() => {
       avatar = createAvatar(canvas, stage, PortfolioThree, reducedMotion);
+      avatar.speak(speaking);
       canvas.hidden = false;
       fallback.hidden = true;
       updateActivity();
@@ -71,6 +89,7 @@
     if (next) {
       loadViewer();
     } else {
+      chat.close();
       fallback.src = stillUrl;
     }
     updateActivity();
@@ -89,20 +108,37 @@
 
   flip.addEventListener('click', () => setFlipped(true));
   returnButton.addEventListener('click', () => setFlipped(false));
-  stage.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+  function followPointer() {
+    if (!pointer || !flipped || back.inert || !inView || document.hidden || reducedMotion.matches) return;
     const bounds = stage.getBoundingClientRect();
-    const x = 2 * (event.clientX - bounds.left) / bounds.width - 1;
-    const y = 1 - 2 * (event.clientY - bounds.top) / bounds.height;
+    const centerX = bounds.left + bounds.width / 2;
+    const centerY = bounds.top + bounds.height / 2;
+    const dx = pointer.x - centerX;
+    const dy = pointer.y - centerY;
+    const reachX = Math.max(bounds.width / 2, dx < 0 ? centerX : window.innerWidth - centerX);
+    const reachY = Math.max(bounds.height / 2, dy < 0 ? centerY : window.innerHeight - centerY);
+    const x = dx / reachX;
+    const y = -dy / reachY;
     stage.style.setProperty('--studio-x', `${-x * 4}px`);
     stage.style.setProperty('--studio-y', `${y * 3}px`);
     avatar?.look(x, y);
-  });
-  stage.addEventListener('pointerleave', () => {
+  }
+
+  function resetGaze() {
+    pointer = undefined;
     stage.style.removeProperty('--studio-x');
     stage.style.removeProperty('--studio-y');
     avatar?.lookAway();
-  });
+  }
+
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    pointer = { x: event.clientX, y: event.clientY };
+    followPointer();
+  }, { passive: true });
+  window.addEventListener('scroll', followPointer, { passive: true });
+  document.documentElement.addEventListener('pointerleave', resetGaze);
+  window.addEventListener('blur', resetGaze);
   stage.addEventListener('click', () => {
     if (avatar) avatar.wave();
     else waveFallback();
@@ -165,6 +201,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
     const curve = new T.CatmullRomCurve3(points.map((point) => new T.Vector3(...point)));
     const mesh = new T.Mesh(new T.TubeGeometry(curve, 12, thickness, 6, false), material);
     parent.add(mesh);
+    return mesh;
   }
 
   const body = new T.Group();
@@ -182,7 +219,9 @@ function createAvatar(canvas, stage, T, motionPreference) {
   oval(head, skin, [0, 0.24, 0], [0.28, 0.34, 0.24], headShape);
   oval(head, skin, [0.004, 0.263, 0.229], [0.034, 0.057, 0.039]);
   oval(head, skin, [0.007, 0.225, 0.252], [0.047, 0.036, 0.047]);
-  line(head, lips, [[-0.058, 0.151, 0.23], [0.003, 0.143, 0.24], [0.06, 0.155, 0.232]], 0.0075);
+  const smile = line(head, lips, [[-0.058, 0.151, 0.23], [0.003, 0.143, 0.24], [0.06, 0.155, 0.232]], 0.0075);
+  const mouth = oval(head, lips, [0.003, 0.149, 0.239], [0.044, 0.014, 0.009]);
+  mouth.visible = false;
 
   const eyeGroups = [-1, 1].map((side) => {
     oval(head, skin, [side * 0.276, 0.227, -0.008], [0.067, 0.085, 0.052]);
@@ -243,9 +282,19 @@ function createAvatar(canvas, stage, T, motionPreference) {
   const cuff = oval(body, ribbing, [0, 0, 0], [1, 1, 1]);
   const restingUpper = oval(body, fleece, [0, 0, 0], [1, 1, 1]);
   const restingLower = oval(body, fleece, [0, 0, 0], [1, 1, 1]);
-  positionSleeve(restingUpper, new T.Vector3(-0.31, 0.72, 0), new T.Vector3(-0.47, 0.32, 0.03), 0.142, 0.06);
-  positionSleeve(restingLower, new T.Vector3(-0.47, 0.32, 0.03), new T.Vector3(-0.4, 0.08, 0.13), 0.112, 0.055);
-  oval(body, skin, [-0.408, 0.017, 0.139], [0.054, 0.075, 0.048]).rotation.z = 0.16;
+  const restingHand = oval(body, skin, [0, 0, 0], [0.054, 0.075, 0.048]);
+  const restingShoulder = new T.Vector3(-0.31, 0.72, 0);
+  const restingElbow = new T.Vector3();
+  const restingWrist = new T.Vector3();
+
+  function poseRestingArm(gesture, sway) {
+    restingElbow.set(-0.47 - 0.045 * gesture, 0.32 + 0.03 * gesture, 0.03);
+    restingWrist.set(-0.4 - 0.24 * gesture + sway, 0.08 + 0.33 * gesture, 0.13 + 0.07 * gesture);
+    positionSleeve(restingUpper, restingShoulder, restingElbow, 0.142, 0.06);
+    positionSleeve(restingLower, restingElbow, restingWrist, 0.112, 0.055);
+    restingHand.position.copy(restingWrist).addScaledVector(axis, 0.052);
+    restingHand.quaternion.setFromUnitVectors(up, axis);
+  }
 
   const hand = new T.Group();
   body.add(hand);
@@ -284,6 +333,8 @@ function createAvatar(canvas, stage, T, motionPreference) {
   let nextWave = waveStarted + 7900;
   let gaze = null;
   let raised = false;
+  let responseStarted = -10000;
+  let talking = false;
 
   function draw(now) {
     const still = motionPreference.matches;
@@ -297,8 +348,13 @@ function createAvatar(canvas, stage, T, motionPreference) {
         eye.scale.y = 1;
         gaze.position.set(0, 0, 0);
       });
-      body.position.y = 0;
+      body.rotation.set(0, 0, 0);
+      body.position.set(0, 0, 0);
+      body.scale.y = 1;
+      smile.visible = true;
+      mouth.visible = false;
       poseArm(raised ? 1 : 0, 0);
+      poseRestingArm(0, 0);
     } else {
       if (now >= nextWave) {
         waveStarted = now;
@@ -312,11 +368,22 @@ function createAvatar(canvas, stage, T, motionPreference) {
       const aimX = gaze?.x ?? Math.sin(time * 0.85) * 0.57;
       const aimY = gaze?.y ?? Math.sin(time * 1.1) * 0.24;
       const easing = 1 - Math.exp(-8 * delta);
-      const nod = lift * Math.sin(elapsed * Math.PI * 2.2) * 0.07;
-      head.rotation.y += (aimX * 0.39 - head.rotation.y) * easing;
-      head.rotation.x += (-aimY * 0.19 + nod - head.rotation.x) * easing;
+      const reactionTime = (now - responseStarted) / 1000;
+      const reaction = smooth(0, 0.18, reactionTime) * (1 - smooth(0.5, 1.25, reactionTime));
+      const nod = lift * Math.sin(elapsed * Math.PI * 2.2) * 0.07
+        + reaction * Math.sin(reactionTime * Math.PI * 4) * 0.19;
+      head.rotation.y += (aimX * 0.47 - head.rotation.y) * easing;
+      head.rotation.x += (-aimY * 0.23 + nod - head.rotation.x) * easing;
       head.rotation.z = -head.rotation.y * 0.13;
+      body.rotation.y += (aimX * 0.1 - body.rotation.y) * easing;
+      body.rotation.z = Math.sin(time * 1.4) * 0.017 - head.rotation.y * 0.04;
+      body.position.x = Math.sin(time * 1.1) * 0.022;
       body.position.y = Math.sin(time * 2.1) * 0.008;
+      body.scale.y = 1 + Math.sin(time * 1.7) * 0.006;
+      poseRestingArm(Math.max(reaction, talking ? 0.3 + 0.14 * Math.sin(time * 5) : 0), Math.sin(time * 2.1) * 0.013);
+      smile.visible = !talking;
+      mouth.visible = talking;
+      mouth.scale.y = 0.008 + 0.017 * Math.abs(Math.sin(time * 14 + Math.sin(time * 5)));
       const blink = 1 - 0.93 * Math.max(0, 1 - Math.abs(time % 4.6 - 4.4) / 0.09);
       eyeGroups.forEach(({ eye, gaze }) => {
         eye.scale.y = blink;
@@ -353,6 +420,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
   stageResize.observe(stage);
   resize();
   poseArm(0, 0);
+  poseRestingArm(0, 0);
   renderer.render(scene, camera);
 
   return {
@@ -370,6 +438,8 @@ function createAvatar(canvas, stage, T, motionPreference) {
     },
     look(x, y) { gaze = { x, y }; },
     lookAway() { gaze = null; },
+    react() { responseStarted = performance.now(); },
+    speak(value) { talking = value; },
     wave() {
       waveStarted = performance.now();
       nextWave = waveStarted + 7900;
