@@ -17,21 +17,27 @@ const dialog = document.querySelector('.video-dialog');
 const video = dialog.querySelector('video');
 const title = dialog.querySelector('#video-title');
 const error = dialog.querySelector('.video-error');
-const download = error.querySelector('a');
+const externalLink = error.querySelector('a');
 let opener;
 
+document.querySelectorAll('.project-media img').forEach((image) => {
+  const hideUnavailablePoster = () => { image.hidden = true; };
+  image.addEventListener('error', hideUnavailablePoster, { once: true });
+  if (image.complete && !image.naturalWidth) hideUnavailablePoster();
+});
+
 if (typeof dialog.showModal === 'function') {
-  document.querySelectorAll('[data-video]').forEach((link) => {
+  document.querySelectorAll('[data-poster]').forEach((link) => {
     link.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
       event.preventDefault();
       opener = link;
       title.textContent = link.dataset.title;
-      download.href = link.dataset.video;
+      externalLink.href = link.href;
       error.hidden = true;
       video.poster = link.dataset.poster;
-      video.src = link.dataset.video;
+      video.src = link.href;
       dialog.showModal();
       video.play().catch(() => {
         // Native controls remain available if the browser blocks autoplay.

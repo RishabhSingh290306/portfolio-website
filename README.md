@@ -7,13 +7,13 @@ A static portfolio with a showreel, project playback, an editor profile, and an 
 From the checkout root, start the server with Python 3.
 
 ```sh
-python3 -m http.server 8000 --bind 0.0.0.0
+python3 -m http.server 3000 --bind 0.0.0.0
 ```
 
-Open the site's root page. For a quick smoke check from a second terminal, run `curl --fail --silent --show-error http://127.0.0.1:8000/ | rg -F 'Cut to'`, or search for the same text in the response with any HTTP client. Open the reel and both project videos in a browser to verify playback.
+Open the site's root page. For a quick smoke check from a second terminal, run `curl --fail --silent --show-error http://127.0.0.1:3000/ | rg -F 'Cut to'`, or search for the same text in the response with any HTTP client. Open the featured reel and the other two reels in a browser to verify playback.
 
 ## Add your work
 
-The showreel and two project videos are silent sample clips made from generated stills. To replace the reel, update the showreel link's `href`, `data-video`, and `data-poster` in `index.html`. For each project, update the same attributes along with its thumbnail, title, accessible play label, and description. Remove the sample labels and update the shared video caption once the real projects are in place. If a video includes speech, add a captions track.
+The three reels stream from Cloudinary, so visitors need an internet connection for videos and thumbnails. To swap a reel, update its `href` and `data-poster` in `index.html`, along with the project thumbnail. The featured reel appears in both the hero and Selected Work. Update both links when changing it. Use `data-title` for the player title and update the associated project heading and accessible link label when renaming a reel.
 
 The contact button links to `@rishi2903_` on Instagram. Edit the link and handle in the contact section if your account changes.
