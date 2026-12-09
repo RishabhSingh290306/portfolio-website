@@ -771,6 +771,10 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .contact-card { justify-self: start; }
 }
 
+@media (max-width: 22rem) {
+  .hero-title { font-size: 5.9rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
