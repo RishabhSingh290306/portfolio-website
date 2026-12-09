@@ -111,7 +111,7 @@ if (typeof dialog.showModal === 'function') {
   function openPlayer(link, startTime = null) {
     const session = ++playerSession;
     const featured = link.dataset.videoId === 'featured';
-    const animateOpening = featured && startTime === null && !dialog.open && motion.matches;
+    const animateOpening = startTime === null && !dialog.open && motion.matches;
     opener = link;
     pendingStart = startTime;
     title.textContent = link.dataset.title;
@@ -138,7 +138,7 @@ if (typeof dialog.showModal === 'function') {
       });
     }
 
-    const opening = animateOpening && dialog.getAnimations().find((animation) => animation.animationName === 'open-featured-reel');
+    const opening = animateOpening && dialog.getAnimations().find((animation) => animation.animationName === 'open-video-player');
     if (opening) opening.finished.then(beginPlayback, beginPlayback);
     else beginPlayback();
   }
@@ -241,65 +241,44 @@ function loadImage(url) {
 }
 
 const hoverPreview = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-const formatSeconds = new Intl.NumberFormat('en', { minimumIntegerDigits: 2, maximumFractionDigits: 3 });
 
 document.querySelectorAll('[data-preview-times]').forEach((project) => {
   const times = project.dataset.previewTimes.split(',').map(Number);
   const link = project.querySelector('.project-media');
-  const control = project.querySelector('.frame-control');
-  const range = control.querySelector('input');
-  const output = control.querySelector('output');
   const preview = new Image();
   const cache = new Map();
   const coverIndex = times.length - 1;
-  let selectedIndex = coverIndex;
-  let activeIndex;
+  let activeIndex = coverIndex;
 
   preview.alt = '';
   preview.hidden = true;
   preview.className = 'project-preview-image';
   link.prepend(preview);
-  range.max = coverIndex;
-  control.hidden = false;
 
   async function showFrame(index) {
     if (index === activeIndex) return;
     activeIndex = index;
-    const seconds = times[index];
-    const timestamp = `${Math.floor(seconds / 60)}:${formatSeconds.format(seconds % 60)}`;
-    range.value = index;
-    output.value = timestamp;
-    range.setAttribute('aria-valuetext', timestamp);
     preview.hidden = true;
     if (index === coverIndex) return;
 
     if (!cache.has(index)) {
-      const url = link.dataset.poster.replace(/\/so_[\d.]+,/, `/so_${seconds},`);
+      const url = link.dataset.poster.replace(/\/so_[\d.]+,/, `/so_${times[index]},`);
       cache.set(index, loadImage(url).catch(() => null));
     }
     const image = await cache.get(index);
-    if (index !== activeIndex) return;
-    if (image) {
+    if (image && index === activeIndex) {
       preview.src = image.src;
       preview.hidden = false;
-    } else {
-      output.value = 'Unavailable';
-      range.setAttribute('aria-valuetext', `${timestamp}, frame unavailable`);
     }
   }
 
-  range.addEventListener('input', () => {
-    selectedIndex = Number(range.value);
-    showFrame(selectedIndex);
-  });
   link.addEventListener('pointermove', (event) => {
     if (!hoverPreview.matches || event.pointerType !== 'mouse') return;
     const bounds = link.getBoundingClientRect();
     const fraction = (event.clientX - bounds.left) / bounds.width;
     showFrame(Math.max(0, Math.min(coverIndex, Math.floor(fraction * times.length))));
   });
-  link.addEventListener('pointerleave', () => showFrame(selectedIndex));
-  showFrame(coverIndex);
+  link.addEventListener('pointerleave', () => showFrame(coverIndex));
 });
 
 const brief = document.querySelector('.project-brief');

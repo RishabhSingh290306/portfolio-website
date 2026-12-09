@@ -378,19 +378,7 @@ img { display: block; max-width: 100%; }
 
 .project-caption h3 { font: 700 clamp(1.8rem, 3.5vw, 3rem) / 1 var(--display); text-transform: uppercase; }
 
-.frame-control {
-  display: grid;
-  grid-template-columns: auto minmax(2rem, 1fr) auto;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.8rem;
-  color: var(--muted);
-  font-size: 0.76rem;
-}
-
-.frame-control[hidden], .video-chapters[hidden] { display: none; }
-.frame-control output { min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
-.frame-control input { width: 100%; margin: 0; accent-color: var(--red-on-paper); }
+.video-chapters[hidden] { display: none; }
 
 .cut-notes {
   margin-top: 0.85rem;
@@ -745,12 +733,12 @@ body:has(.video-dialog[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .video-dialog.is-opening[open] {
-    animation: open-featured-reel 820ms cubic-bezier(.22,.66,.24,1) both;
+    animation: open-video-player 820ms cubic-bezier(.22,.66,.24,1) both;
   }
 
   .video-dialog.is-opening[open]::backdrop { animation: open-reel-backdrop 820ms ease-out both; }
 
-  @keyframes open-featured-reel {
+  @keyframes open-video-player {
     from { opacity: 0; transform: translateY(0.85rem) scale(0.88); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }

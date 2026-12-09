@@ -20,7 +20,7 @@ The contact section links to Gmail and Instagram. To update either, change its d
 
 ## Edit the interactive sections
 
-- Each vlog card lists preview times in seconds in `data-preview-times`. Keep its cover time last. The frame slider uses the same Cloudinary poster URL as the card and changes the time offset as visitors scrub. The Behind the Cut notes are text inside each card.
+- Each vlog card lists hover preview times in seconds in `data-preview-times`. Keep its cover time last. The hover preview uses the card’s Cloudinary poster URL with a different time offset. The Behind the Cut notes are text inside each card.
 - Featured-reel chapter buttons use `data-seek` in seconds. Keep the visible timestamp and chapter label aligned with that value.
 - The player shares a moment using the clip’s `data-video-id` and its playback time. Keep IDs stable so older links keep working. A local file opened from the ZIP shares a direct media link instead.
 - The editing timeline in About uses pairs of tabs and panels. Keep each tab’s `aria-controls` value aligned with its panel ID when editing the stages.
