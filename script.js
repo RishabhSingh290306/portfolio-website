@@ -247,11 +247,11 @@ form.addEventListener('submit', (event) => {
   const message = briefMessage.value.trim();
   if (!message) {
     event.preventDefault();
-    briefMessage.setCustomValidity('Enter a few details about your project.');
+    briefMessage.setCustomValidity('Tell me a little about the edit you have in mind.');
     briefMessage.reportValidity();
     return;
   }
-  form.elements.su.value = `Video editing inquiry — ${type}`;
+  form.elements.su.value = `New edit inquiry — ${type}`;
   form.elements.body.value = [
     'Hi Rishabh,',
     '',

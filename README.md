@@ -10,7 +10,7 @@ From the checkout root, start the server with Python 3.
 python3 -m http.server 3000 --bind 0.0.0.0
 ```
 
-Open the site's root page. For a quick smoke check from a second terminal, run `curl --fail --silent --show-error http://127.0.0.1:3000/ | rg -F 'Cut to'`, or search for the same text in the response with any HTTP client. Open the featured reel and both vlogs in a browser to verify playback.
+Open the site's root page. For a quick smoke check from a second terminal, run `curl --fail --silent --show-error http://127.0.0.1:3000/ | rg -F 'id="hero-title"'`, or search for the same markup in the response with any HTTP client. Open the showreel and both vlogs in a browser to verify playback.
 
 ## Add your work
 

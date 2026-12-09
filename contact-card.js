@@ -108,7 +108,7 @@
     else waveFallback();
     status.textContent = '';
     requestAnimationFrame(() => {
-      status.textContent = reducedMotion.matches ? 'Avatar greeted.' : 'Avatar waving.';
+      status.textContent = reducedMotion.matches ? 'The avatar says hello.' : 'The avatar waves back.';
     });
   });
   flip.hidden = false;
