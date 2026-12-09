@@ -42,6 +42,8 @@
   --display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
   --body: Inter, Arial, sans-serif;
   --gutter: clamp(1.25rem, 5.3vw, 6rem);
+  --ease-out: cubic-bezier(.22,.66,.24,1);
+  --motion-fast: 180ms;
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -122,7 +124,18 @@ img { display: block; max-width: 100%; }
 
 .main-nav { display: flex; align-items: center; gap: clamp(1.125rem, 3.3vw, 3.4rem); }
 .main-nav a[aria-current="location"] { color: var(--accent); }
-.main-nav a:not(.contact-avatar)[aria-current="location"] { text-decoration: underline; text-underline-offset: 0.35em; }
+.main-nav a:not(.contact-avatar) { position: relative; }
+.main-nav a:not(.contact-avatar)::after {
+  position: absolute;
+  inset: auto 0 -0.2rem;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.main-nav a:not(.contact-avatar):is(:hover, :focus-visible, [aria-current="location"])::after { transform: scaleX(1); }
 
 .contact-avatar img {
   width: 3.1rem;
@@ -290,10 +303,9 @@ img { display: block; max-width: 100%; }
   font-weight: 600;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  transition: background-color 180ms, transform 180ms;
 }
 
-.reel-button:hover { background: var(--accent); transform: translateY(-2px); }
+.reel-button:hover { background: var(--accent); }
 .hero-copy .reel-button { margin-top: 1.55rem; }
 
 .play-icon {
@@ -356,10 +368,9 @@ img { display: block; max-width: 100%; }
   object-fit: cover;
 }
 
-.project-media img { transition: transform 550ms cubic-bezier(.2,.75,.3,1); }
 .hero-image[hidden], .project-media img[hidden] { display: none; }
-.project-media:hover img { transform: scale(1.055); }
-.project-preview-image { position: absolute; inset: 0; }
+.project-preview-image { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.project-preview-image.is-loaded { opacity: 1; }
 
 .project-play {
   position: absolute;
@@ -373,14 +384,15 @@ img { display: block; max-width: 100%; }
   border-radius: 50%;
   background: color-mix(in srgb, var(--page-text) 85%, transparent);
   color: var(--page-bg);
-  transition: background-color 180ms, color 180ms;
 }
 
 .project-play .play-icon { margin-left: 0.12rem; }
 .hero-media .project-play { right: var(--gutter); bottom: 5.5rem; }
 
-.hero-media:hover .project-play, .hero-media:focus-visible .project-play,
-.project-media:hover .project-play { background: var(--page-bg); color: var(--page-text); }
+:is(.hero-media, .project-media):is(:hover, :focus-visible) .project-play {
+  background: var(--page-bg);
+  color: var(--page-text);
+}
 
 .project-caption { padding-top: 0.85rem; }
 
@@ -408,8 +420,13 @@ img { display: block; max-width: 100%; }
 }
 
 .cut-notes summary::-webkit-details-marker, .project-brief summary::-webkit-details-marker { display: none; }
-.cut-notes summary span::before, .project-brief summary span::before { content: "+"; color: var(--accent); font-size: 1.2rem; }
-.cut-notes[open] summary span::before, .project-brief[open] summary span::before { content: "−"; }
+:is(.cut-notes, .project-brief) summary:hover { color: var(--accent); }
+:is(.cut-notes, .project-brief) summary > span { position: relative; flex: 0 0 0.7rem; height: 0.7rem; color: var(--accent); }
+:is(.cut-notes, .project-brief) summary > span::before,
+:is(.cut-notes, .project-brief) summary > span::after { position: absolute; background: currentColor; content: ""; }
+:is(.cut-notes, .project-brief) summary > span::before { inset: calc(50% - 0.5px) 0; height: 1px; }
+:is(.cut-notes, .project-brief) summary > span::after { inset: 0 calc(50% - 0.5px); width: 1px; }
+:is(.cut-notes, .project-brief)[open] summary > span::after { transform: scaleY(0); }
 .cut-notes p { padding-bottom: 1rem; max-width: 35rem; color: var(--muted); }
 
 .about { border-top: 1px solid var(--line); background: var(--surface); }
@@ -512,7 +529,6 @@ img { display: block; max-width: 100%; }
   gap: 0.15rem 1rem;
   padding: 0.8rem 0.6rem;
   border-bottom: 1px solid var(--line);
-  transition: background-color 180ms;
 }
 
 .contact-link:hover { background: var(--surface); }
@@ -721,15 +737,99 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   font: inherit;
 }
 
+:is(.brief-form input:not([type="hidden"]), .brief-form textarea, .brief-form select, .video-speed select):not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+
 .video-error { margin-top: 0.55rem; font-size: 0.8rem; }
 .video-error a { text-decoration: underline; }
 
 @media (prefers-reduced-motion: no-preference) {
+  :where(a, button, summary, select, textarea, .brief-form input, .project-play, .contact-card-flip > span) {
+    transition: color var(--motion-fast) ease-out, background-color var(--motion-fast) ease-out,
+      border-color var(--motion-fast) ease-out, translate var(--motion-fast) var(--ease-out),
+      scale var(--motion-fast) var(--ease-out);
+  }
+
+  .skip-link { transition: transform var(--motion-fast) var(--ease-out); }
+  .main-nav a:not(.contact-avatar)::after,
+  :is(.cut-notes, .project-brief) summary > span::after { transition: transform 230ms var(--ease-out); }
+
+  :is(.hero-image, .project-media img) { transition: scale 560ms var(--ease-out); }
+  .project-media .project-preview-image { transition: scale 560ms var(--ease-out), opacity 230ms ease-out; }
+
+  :is(.arrow-diagonal, .scroll-link span, .site-footer > a:last-child span) {
+    transition: translate var(--motion-fast) var(--ease-out);
+  }
+
+  .site-footer > a:last-child span { display: inline-block; }
+  :is(a, button):focus-visible .arrow-diagonal { translate: 2px -2px; }
+  :is(.hero-media, .project-media):focus-visible .project-play { scale: 1.08; }
+  :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return, .workflow-timeline button):active {
+    translate: 0 1px;
+    scale: 0.96;
+  }
+
+  :is(.hero-media, .project-media):active .project-play { scale: 0.92; }
+  :is(.cut-notes, .project-brief) summary:active > span { scale: 0.9; }
+  :is(.cut-notes, .project-brief) summary > span { transition: scale var(--motion-fast) var(--ease-out); }
+
+  .theme-toggle > span { animation: settle-icon 240ms var(--ease-out) both; }
+  .workflow-panel:not([hidden]) { animation: reveal-panel 280ms var(--ease-out) both; }
+
+  @keyframes settle-icon {
+    from { opacity: 0; scale: 0.8; }
+    to { opacity: 1; scale: 1; }
+  }
+
+  @keyframes reveal-panel {
+    from { opacity: 0; translate: 0 0.35rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return):hover:not(:active) {
+      translate: 0 -2px;
+    }
+
+    .hero-media:hover .hero-image { scale: 1.025; }
+    .project-media:hover img { scale: 1.055; }
+    :is(.hero-media, .project-media):hover:not(:active) .project-play { scale: 1.08; }
+    :is(a, button):hover .arrow-diagonal { translate: 2px -2px; }
+    .scroll-link:hover span { translate: 0 3px; }
+    .site-footer > a:last-child:hover span { translate: 0 -3px; }
+    .contact-card-flip:hover > span { translate: 0 -3px; border-color: var(--accent-on-dark); }
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    :is(.cut-notes, .project-brief) { interpolate-size: allow-keywords; }
+
+    :is(.cut-notes, .project-brief)::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size 320ms var(--ease-out), opacity 240ms ease-out, content-visibility 320ms allow-discrete;
+    }
+
+    :is(.cut-notes, .project-brief)[open]::details-content { block-size: auto; opacity: 1; }
+  }
+
+  @supports not ((interpolate-size: allow-keywords) and selector(details::details-content)) {
+    .cut-notes[open] > p, .project-brief[open] > .brief-form { animation: reveal-panel 280ms var(--ease-out) both; }
+  }
+
   .video-dialog.is-opening[open] {
-    animation: open-video-player 820ms cubic-bezier(.22,.66,.24,1) both;
+    animation: open-video-player 820ms var(--ease-out) both;
   }
 
   .video-dialog.is-opening[open]::backdrop { animation: open-reel-backdrop 820ms ease-out both; }
+
+  .video-dialog.is-closing[open] {
+    transform: var(--closing-transform, none);
+    animation: close-video-player 280ms var(--ease-out) both;
+  }
+
+  .video-dialog.is-closing[open]::backdrop { animation: close-reel-backdrop 280ms ease-out both; }
 
   @keyframes open-video-player {
     from { opacity: 0; transform: translateY(0.85rem) scale(0.88); }
@@ -739,6 +839,16 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   @keyframes open-reel-backdrop {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+
+  @keyframes close-video-player {
+    from { opacity: var(--closing-opacity, 1); }
+    to { opacity: 0; scale: 0.96; translate: 0 0.45rem; }
+  }
+
+  @keyframes close-reel-backdrop {
+    from { opacity: var(--closing-backdrop-opacity, 1); }
+    to { opacity: 0; }
   }
 
   ::view-transition { pointer-events: none; }
@@ -751,7 +861,8 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   }
 
   .hero-copy { animation: enter 850ms cubic-bezier(.2,.75,.3,1) both; }
-  .reveal.is-visible { animation: enter 720ms cubic-bezier(.2,.75,.3,1) both; }
+  .reveal.is-visible { animation: enter 720ms var(--ease-out) both; }
+  .work-grid > .project:nth-child(2).is-visible { animation-delay: 90ms; }
 
   @keyframes enter {
     from { opacity: 0; transform: translateY(1.5rem); }

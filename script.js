@@ -90,6 +90,7 @@ const dialog = document.querySelector('.video-dialog');
 const video = dialog.querySelector('video');
 const speed = dialog.querySelector('#video-speed');
 const title = dialog.querySelector('#video-title');
+const closeForm = dialog.querySelector('form');
 const error = dialog.querySelector('.video-error');
 const externalLink = error.querySelector('a');
 const videoLinks = [...document.querySelectorAll('[data-video-id]')];
@@ -127,6 +128,7 @@ if (typeof dialog.showModal === 'function') {
     externalLink.href = link.href;
     error.hidden = true;
     speed.disabled = false;
+    dialog.classList.remove('is-closing');
     dialog.classList.toggle('is-opening', animateOpening);
     video.controls = !animateOpening;
     video.poster = link.dataset.poster;
@@ -184,10 +186,45 @@ if (typeof dialog.showModal === 'function') {
   window.addEventListener('hashchange', openSharedMoment);
   openSharedMoment();
 
+  function closePlayer() {
+    if (!dialog.open || dialog.classList.contains('is-closing')) return;
+    const session = ++playerSession;
+    video.pause();
+    if (!motion.matches) {
+      dialog.close();
+      return;
+    }
+
+    const { opacity, transform } = getComputedStyle(dialog);
+    dialog.style.setProperty('--closing-opacity', opacity);
+    dialog.style.setProperty('--closing-transform', transform);
+    dialog.style.setProperty('--closing-backdrop-opacity', getComputedStyle(dialog, '::backdrop').opacity);
+    dialog.classList.remove('is-opening');
+    dialog.classList.add('is-closing');
+
+    function finishClosing() {
+      if (dialog.open && session === playerSession) dialog.close();
+    }
+
+    const closing = dialog.getAnimations().find((animation) => animation.animationName === 'close-video-player');
+    if (closing) closing.finished.then(finishClosing, finishClosing);
+    else finishClosing();
+  }
+
+  closeForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    closePlayer();
+  });
+
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closePlayer();
+  });
+
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     playerSession++;
-    dialog.classList.remove('is-opening');
+    dialog.classList.remove('is-opening', 'is-closing');
     video.pause();
     video.removeAttribute('src');
     video.removeAttribute('poster');
@@ -201,7 +238,7 @@ if (typeof dialog.showModal === 'function') {
     const bounds = dialog.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) {
-      dialog.close();
+      closePlayer();
     }
   });
 }
@@ -226,25 +263,25 @@ document.querySelectorAll('[data-preview-times]').forEach((project) => {
   let activeIndex = coverIndex;
 
   preview.alt = '';
-  preview.hidden = true;
   preview.className = 'project-preview-image';
   link.prepend(preview);
 
   async function showFrame(index) {
     if (index === activeIndex) return;
     activeIndex = index;
-    preview.hidden = true;
-    if (index === coverIndex) return;
+    if (index === coverIndex) {
+      preview.classList.remove('is-loaded');
+      return;
+    }
 
     if (!cache.has(index)) {
       const url = link.dataset.poster.replace(/\/so_[\d.]+,/, `/so_${times[index]},`);
       cache.set(index, loadImage(url).catch(() => null));
     }
     const image = await cache.get(index);
-    if (image && index === activeIndex) {
-      preview.src = image.src;
-      preview.hidden = false;
-    }
+    if (index !== activeIndex) return;
+    if (image) preview.src = image.src;
+    preview.classList.toggle('is-loaded', Boolean(image));
   }
 
   link.addEventListener('pointermove', (event) => {
