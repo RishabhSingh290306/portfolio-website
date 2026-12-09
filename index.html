@@ -12,9 +12,9 @@
   <script src="theme.js"></script>
   <script src="script.js" defer></script>
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" id="top">
+  <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="#top">RISHABH<span>.</span> SINGH</a>
       <nav class="main-nav" aria-label="Main navigation">
@@ -32,11 +32,12 @@
         <span class="theme-dark" aria-hidden="true">Dark</span>
       </button>
     </div>
+    <div class="page-progress" aria-hidden="true"></div>
   </header>
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <a class="hero-media" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838624/IMG_7706_1_ilnrxp.mp4" data-title="Featured reel" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_9,w_1200,q_auto/v1796838624/IMG_7706_1_ilnrxp.jpg" aria-label="Play featured reel from hero image">
+      <a class="hero-media" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838624/IMG_7706_1_ilnrxp.mp4" data-video-id="featured" data-title="Featured reel" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_9,w_1200,q_auto/v1796838624/IMG_7706_1_ilnrxp.jpg" aria-label="Play featured reel from hero image">
         <img class="hero-image" src="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_9,w_1200,q_auto/v1796838624/IMG_7706_1_ilnrxp.jpg" alt="" fetchpriority="high">
         <span class="hero-shade"></span>
         <span class="project-play"><span class="play-icon" aria-hidden="true"></span></span>
@@ -46,7 +47,7 @@
           <p class="eyebrow hero-label"><span class="red-dot" aria-hidden="true"></span> Independent video editor</p>
           <h1 class="display hero-title" id="hero-title">Cut to<br><em>feel.</em></h1>
           <p class="hero-description">I’m Rishabh Singh. I edit stories that stay with you after the screen goes dark.</p>
-          <a class="reel-button" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838624/IMG_7706_1_ilnrxp.mp4" data-title="Featured reel" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_9,w_1200,q_auto/v1796838624/IMG_7706_1_ilnrxp.jpg">
+          <a class="reel-button" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838624/IMG_7706_1_ilnrxp.mp4" data-video-id="featured" data-title="Featured reel" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_9,w_1200,q_auto/v1796838624/IMG_7706_1_ilnrxp.jpg">
             <span class="play-icon" aria-hidden="true"></span> Play featured reel
           </a>
         </div>
@@ -66,7 +67,7 @@
       </div>
       <div class="work-grid">
         <article class="project reveal" data-preview-times="0,20,40,60,80.5">
-          <a class="project-media" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838326/AQN5B_SI6X8fCI4BLmqBi8oFNrvLrGqWBYZ8Ve3PkJFVAwLRJ7A8AJmWMv0ISCMFwJVBhBPmpNT0GHahKa54jhAG7MyqkKv3s1JprpY_luoe3j.mp4" data-title="Vlog 01" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_80.5,w_800,q_auto/v1796838326/AQN5B_SI6X8fCI4BLmqBi8oFNrvLrGqWBYZ8Ve3PkJFVAwLRJ7A8AJmWMv0ISCMFwJVBhBPmpNT0GHahKa54jhAG7MyqkKv3s1JprpY_luoe3j.jpg" aria-label="Play Vlog 01">
+          <a class="project-media" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838326/AQN5B_SI6X8fCI4BLmqBi8oFNrvLrGqWBYZ8Ve3PkJFVAwLRJ7A8AJmWMv0ISCMFwJVBhBPmpNT0GHahKa54jhAG7MyqkKv3s1JprpY_luoe3j.mp4" data-video-id="vlog-01" data-title="Vlog 01" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_80.5,w_800,q_auto/v1796838326/AQN5B_SI6X8fCI4BLmqBi8oFNrvLrGqWBYZ8Ve3PkJFVAwLRJ7A8AJmWMv0ISCMFwJVBhBPmpNT0GHahKa54jhAG7MyqkKv3s1JprpY_luoe3j.jpg" aria-label="Play Vlog 01">
             <img src="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_80.5,w_800,q_auto/v1796838326/AQN5B_SI6X8fCI4BLmqBi8oFNrvLrGqWBYZ8Ve3PkJFVAwLRJ7A8AJmWMv0ISCMFwJVBhBPmpNT0GHahKa54jhAG7MyqkKv3s1JprpY_luoe3j.jpg" alt="" loading="lazy">
             <span class="project-play"><span class="play-icon" aria-hidden="true"></span></span>
           </a>
@@ -82,7 +83,7 @@
           </details>
         </article>
         <article class="project reveal" data-preview-times="0,16,32,48,64.5">
-          <a class="project-media" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838309/AQN6SR_ifh-4sbik1LQcjvpV7tNMRBp6gHkPW154QYcKefPXzLvNX0GdSd1of1_SXehLVC09a8wbiGAkJTf6FNqoEWbvolqCZX40MW0_eaxap9.mp4" data-title="Vlog 02" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_64.5,w_800,q_auto/v1796838309/AQN6SR_ifh-4sbik1LQcjvpV7tNMRBp6gHkPW154QYcKefPXzLvNX0GdSd1of1_SXehLVC09a8wbiGAkJTf6FNqoEWbvolqCZX40MW0_eaxap9.jpg" aria-label="Play Vlog 02">
+          <a class="project-media" href="https://res.cloudinary.com/dxt4kt6b3/video/upload/v1796838309/AQN6SR_ifh-4sbik1LQcjvpV7tNMRBp6gHkPW154QYcKefPXzLvNX0GdSd1of1_SXehLVC09a8wbiGAkJTf6FNqoEWbvolqCZX40MW0_eaxap9.mp4" data-video-id="vlog-02" data-title="Vlog 02" data-poster="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_64.5,w_800,q_auto/v1796838309/AQN6SR_ifh-4sbik1LQcjvpV7tNMRBp6gHkPW154QYcKefPXzLvNX0GdSd1of1_SXehLVC09a8wbiGAkJTf6FNqoEWbvolqCZX40MW0_eaxap9.jpg" aria-label="Play Vlog 02">
             <img src="https://res.cloudinary.com/dxt4kt6b3/video/upload/so_64.5,w_800,q_auto/v1796838309/AQN6SR_ifh-4sbik1LQcjvpV7tNMRBp6gHkPW154QYcKefPXzLvNX0GdSd1of1_SXehLVC09a8wbiGAkJTf6FNqoEWbvolqCZX40MW0_eaxap9.jpg" alt="" loading="lazy">
             <span class="project-play"><span class="play-icon" aria-hidden="true"></span></span>
           </a>
@@ -110,6 +111,26 @@
           <h2 class="display" id="about-title">The story<br>in the cut<span>.</span></h2>
           <p>I’m Rishabh, a video editor drawn to the way a cut can change what a moment means. Sometimes it’s about finding the rhythm. Sometimes it’s about holding on a shot long enough to let it sink in.</p>
           <a class="text-link" href="#contact">Work with me <span class="arrow-diagonal" aria-hidden="true"></span></a>
+        </div>
+      </div>
+      <div class="shell workflow reveal">
+        <h3 class="display" id="workflow-title">How I edit<span>.</span></h3>
+        <div class="workflow-timeline" role="tablist" aria-labelledby="workflow-title" hidden>
+          <button id="workflow-story" type="button" role="tab" aria-controls="workflow-story-panel" aria-selected="true">Story</button>
+          <button id="workflow-rhythm" type="button" role="tab" aria-controls="workflow-rhythm-panel" aria-selected="false" tabindex="-1">Rhythm</button>
+          <button id="workflow-finish" type="button" role="tab" aria-controls="workflow-finish-panel" aria-selected="false" tabindex="-1">Finish</button>
+        </div>
+        <div class="workflow-panel" id="workflow-story-panel">
+          <h4>Find the story</h4>
+          <p>I start by deciding what the viewer should feel. Then I sort the footage around the moments that build toward that feeling.</p>
+        </div>
+        <div class="workflow-panel" id="workflow-rhythm-panel">
+          <h4>Shape the rhythm</h4>
+          <p>I move cuts against the music, natural sound, and pauses to find where the edit should push forward and where a shot needs room.</p>
+        </div>
+        <div class="workflow-panel" id="workflow-finish-panel">
+          <h4>Polish the details</h4>
+          <p>I check the color, audio, and titles together, then watch the export through to catch anything that pulls attention away from the story.</p>
         </div>
       </div>
     </section>
@@ -177,11 +198,19 @@
       <form method="dialog"><button class="close-video" aria-label="Close video" autofocus>×</button></form>
     </div>
     <video controls playsinline preload="metadata"></video>
-    <div class="video-chapters" hidden>
-      <span>Jump to</span>
-      <button type="button" data-seek="0">0:00 <span>Start</span></button>
-      <button type="button" data-seek="9">0:09 <span>Featured frame</span></button>
+    <div class="video-actions">
+      <div class="video-chapters" hidden>
+        <span>Jump to</span>
+        <button type="button" data-seek="0">0:00 <span>Start</span></button>
+        <button type="button" data-seek="9">0:09 <span>Featured frame</span></button>
+      </div>
+      <button class="share-moment" type="button" disabled>Copy link to this moment</button>
     </div>
+    <label class="share-field" hidden>
+      <span>Share link</span>
+      <input type="text" readonly>
+    </label>
+    <span class="share-status" role="status"></span>
     <p class="video-error" hidden>Playback is unavailable. <a target="_blank" rel="noopener noreferrer">Open the reel on Cloudinary</a>.</p>
   </dialog>
 </body>
