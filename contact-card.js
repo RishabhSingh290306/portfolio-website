@@ -4,38 +4,17 @@
   const front = card.querySelector('.contact-card-front');
   const back = card.querySelector('.contact-card-back');
   const flip = card.querySelector('.contact-card-flip');
-  const returnButton = card.querySelector('.contact-card-return');
-  const chatToggle = card.querySelector('.avatar-chat-toggle');
   const stage = card.querySelector('.avatar-stage');
   const canvas = stage.querySelector('canvas');
   const fallback = stage.querySelector('.avatar-fallback');
-  const stillUrl = fallback.src;
-  const status = card.querySelector('.avatar-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const viewerUrl = new URL('assets/three-avatar.min.js', document.currentScript.src);
-  let flipped = false;
   let inView = true;
-  let loadingViewer;
   let avatar;
-  let fallbackWaves = 0;
   let pointer;
-  let speaking = false;
-  const chat = initAvatarChat(document.querySelector('.avatar-chat'), chatToggle, {
-    onReply(wave) {
-      avatar?.react();
-      if (wave) {
-        if (avatar) avatar.wave();
-        else waveFallback();
-      }
-    },
-    onVoice(active) {
-      speaking = active;
-      avatar?.speak(active);
-    }
-  });
 
   function updateActivity() {
-    avatar?.setActive(flipped && !back.inert && inView && !document.hidden);
+    avatar?.setActive(!back.inert && inView && !document.hidden);
     followPointer();
   }
 
@@ -49,19 +28,12 @@
 
   document.addEventListener('visibilitychange', updateActivity);
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) fallback.src = stillUrl;
+    if (reducedMotion.matches) resetGaze();
     updateActivity();
   });
 
-  function waveFallback() {
-    if (reducedMotion.matches) return;
-    const url = new URL('contact-wave.webp', stillUrl);
-    url.searchParams.set('wave', ++fallbackWaves);
-    fallback.src = url.href;
-  }
-
   function loadViewer() {
-    loadingViewer ??= new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
       const library = document.createElement('script');
       library.src = viewerUrl.href;
       library.onload = resolve;
@@ -69,47 +41,33 @@
       document.head.append(library);
     }).then(() => {
       avatar = createAvatar(canvas, stage, PortfolioThree, reducedMotion);
-      avatar.speak(speaking);
       canvas.hidden = false;
       fallback.hidden = true;
       updateActivity();
     }).catch(() => {
-      if (flipped) waveFallback();
+      // Browsers without the 3D renderer keep the full-body image.
     });
-    return loadingViewer;
   }
 
-  function setFlipped(next) {
-    flipped = next;
+  flip.addEventListener('click', () => {
     front.inert = true;
-    back.inert = true;
     front.setAttribute('aria-hidden', 'true');
-    back.setAttribute('aria-hidden', 'true');
-    card.classList.toggle('is-flipped', next);
-    if (next) {
-      loadViewer();
-    } else {
-      chat.close();
-      fallback.src = stillUrl;
-    }
-    updateActivity();
+    card.classList.add('is-flipped');
+    loadViewer();
 
     const finishFlip = () => {
-      front.inert = next;
-      back.inert = !next;
-      (next ? back : front).removeAttribute('aria-hidden');
+      back.inert = false;
+      back.removeAttribute('aria-hidden');
       updateActivity();
-      (next ? stage : flip).focus({ preventScroll: true });
+      stage.focus({ preventScroll: true });
     };
     const transition = rotation.getAnimations().find((animation) => animation.transitionProperty === 'transform');
     if (transition) transition.finished.then(finishFlip, finishFlip);
     else finishFlip();
-  }
+  });
 
-  flip.addEventListener('click', () => setFlipped(true));
-  returnButton.addEventListener('click', () => setFlipped(false));
   function followPointer() {
-    if (!pointer || !flipped || back.inert || !inView || document.hidden || reducedMotion.matches) return;
+    if (!pointer || back.inert || !inView || document.hidden || reducedMotion.matches) return;
     const bounds = stage.getBoundingClientRect();
     const centerX = bounds.left + bounds.width / 2;
     const centerY = bounds.top + bounds.height / 2;
@@ -139,14 +97,6 @@
   window.addEventListener('scroll', followPointer, { passive: true });
   document.documentElement.addEventListener('pointerleave', resetGaze);
   window.addEventListener('blur', resetGaze);
-  stage.addEventListener('click', () => {
-    if (avatar) avatar.wave();
-    else waveFallback();
-    status.textContent = '';
-    requestAnimationFrame(() => {
-      status.textContent = reducedMotion.matches ? 'The avatar says hello.' : 'The avatar waves back.';
-    });
-  });
   flip.hidden = false;
 })();
 
@@ -155,8 +105,8 @@ function createAvatar(canvas, stage, T, motionPreference) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
-  camera.position.set(0.29, 1.36, 4.5);
-  camera.lookAt(0.29, 0.92, 0);
+  camera.position.set(0.24, 1.03, 4.5);
+  camera.lookAt(0.24, 0.27, 0);
 
   scene.add(new T.AmbientLight(0xe2e6ff, 0.95));
   const key = new T.DirectionalLight(0xffdcc0, 2.6);
@@ -188,6 +138,12 @@ function createAvatar(canvas, stage, T, motionPreference) {
   const lips = new T.MeshStandardMaterial({ color: '#743c36', roughness: 0.72 });
   const cord = new T.MeshStandardMaterial({ color: '#676772', roughness: 0.74 });
   const earring = new T.MeshStandardMaterial({ color: '#b9a284', metalness: 0.6, roughness: 0.28 });
+  const pants = new T.MeshStandardMaterial({ color: '#4b4944', roughness: 0.88 });
+  const pantsSeam = new T.MeshStandardMaterial({ color: '#363530', roughness: 0.9 });
+  const sneaker = new T.MeshStandardMaterial({ color: '#c4b4a0', roughness: 0.74 });
+  const sneakerTrim = new T.MeshStandardMaterial({ color: '#9b8773', roughness: 0.78 });
+  const sole = new T.MeshStandardMaterial({ color: '#e1d6c6', roughness: 0.85 });
+  const tread = new T.MeshStandardMaterial({ color: '#2b2724', roughness: 0.93 });
 
   function oval(parent, material, position, scale, geometry = shape) {
     const mesh = new T.Mesh(geometry, material);
@@ -201,17 +157,74 @@ function createAvatar(canvas, stage, T, motionPreference) {
     const curve = new T.CatmullRomCurve3(points.map((point) => new T.Vector3(...point)));
     const mesh = new T.Mesh(new T.TubeGeometry(curve, 12, thickness, 6, false), material);
     parent.add(mesh);
-    return mesh;
+  }
+
+  function lathe(profile) {
+    return new T.LatheGeometry(profile.map(([radius, height]) => new T.Vector2(radius, height)), 36);
+  }
+
+  const lowerBody = new T.Group();
+  scene.add(lowerBody);
+  const legShape = lathe([
+    [0, -0.99], [0.105, -0.99], [0.119, -0.94], [0.132, -0.78], [0.147, -0.64],
+    [0.141, -0.51], [0.163, -0.35], [0.19, -0.14], [0.195, 0.02], [0.167, 0.14], [0, 0.15]
+  ]);
+  const soleShape = lathe([
+    [0, -0.046], [0.124, -0.046], [0.148, -0.035], [0.151, -0.01],
+    [0.143, 0.015], [0.123, 0.025], [0, 0.025]
+  ]);
+  const shoeShape = lathe([
+    [0, -0.021], [0.12, -0.02], [0.141, 0], [0.14, 0.037],
+    [0.125, 0.063], [0.094, 0.088], [0.056, 0.102], [0, 0.107]
+  ]);
+
+  for (const side of [-1, 1]) {
+    const leg = new T.Group();
+    leg.position.set(side * 0.166, 0, -0.036);
+    leg.rotation.z = side * 0.074;
+    lowerBody.add(leg);
+    oval(leg, pants, [0, 0, 0], [1, 1, 0.8], legShape);
+    oval(leg, pantsSeam, [0, -0.953, 0], [0.121, 0.045, 0.102]);
+    line(leg, pantsSeam, [[side * 0.161, -0.11, 0.067], [side * 0.141, -0.38, 0.064],
+      [side * 0.128, -0.61, 0.053], [side * 0.108, -0.92, 0.034]], 0.005);
+    line(leg, pantsSeam, [[side * 0.111, -0.519, 0.072], [side * 0.066, -0.541, 0.104],
+      [side * 0.019, -0.548, 0.112]], 0.004);
+
+    const shoe = new T.Group();
+    shoe.position.set(side * 0.236, -1.039, 0.084);
+    shoe.rotation.y = side * 0.12;
+    lowerBody.add(shoe);
+    oval(shoe, tread, [0, -0.018, 0.03], [1, 0.55, 1.59], soleShape);
+    oval(shoe, sole, [0, 0, 0.033], [1, 0.68, 1.6], soleShape);
+    oval(shoe, sneaker, [0, 0.024, 0.034], [1, 1, 1.55], shoeShape);
+    oval(shoe, sneakerTrim, [0, 0.074, -0.069], [0.112, 0.07, 0.129]);
+    oval(shoe, sneakerTrim, [0, 0.099, 0.026], [0.065, 0.051, 0.115]).rotation.x = -0.35;
+    for (const [height, depth] of [[0.151, 0.031], [0.146, 0.063], [0.135, 0.095]]) {
+      line(shoe, sole, [[-0.051, height - 0.008, depth], [0, height, depth + 0.003], [0.051, height - 0.008, depth]], 0.005);
+    }
+  }
+
+  for (const [width, depth, opacity] of [[0.66, 0.44, 0.13], [0.51, 0.32, 0.19]]) {
+    const shadow = new T.MeshBasicMaterial({ color: '#070604', transparent: true, opacity, depthWrite: false });
+    oval(scene, shadow, [0, -1.102, 0.13], [width, 0.009, depth]);
   }
 
   const body = new T.Group();
   scene.add(body);
-  oval(body, fleece, [0, 0.25, -0.05], [0.455, 0.72, 0.3]);
+  const hoodieShape = lathe([
+    [0, 0.03], [0.292, 0.03], [0.33, 0.071], [0.347, 0.17], [0.353, 0.32], [0.371, 0.51],
+    [0.388, 0.668], [0.37, 0.752], [0.282, 0.83], [0.19, 0.883], [0, 0.893]
+  ]);
+  const hemShape = lathe([[0, 0.028], [0.301, 0.028], [0.326, 0.057], [0.342, 0.101], [0.337, 0.129], [0, 0.131]]);
+  oval(body, fleece, [0, 0, -0.046], [1, 1, 0.735], hoodieShape);
+  oval(body, ribbing, [0, 0, -0.046], [1, 1, 0.75], hemShape);
   oval(body, fleece, [0, 0.88, -0.14], [0.328, 0.214, 0.233]);
   oval(body, ribbing, [0, 0.853, 0.03], [0.215, 0.075, 0.155]);
   oval(body, skin, [0, 0.96, 0.045], [0.14, 0.19, 0.135]);
   line(body, ribbing, [[-0.28, 0.821, 0.105], [-0.153, 0.802, 0.178], [0, 0.774, 0.181], [0.153, 0.802, 0.178], [0.28, 0.821, 0.105]], 0.023);
-  line(body, ribbing, [[-0.24, 0.26, 0.208], [-0.188, 0.35, 0.226], [0, 0.365, 0.247], [0.188, 0.35, 0.226], [0.24, 0.26, 0.208]], 0.008);
+  line(body, ribbing, [[-0.238, 0.165, 0.146], [-0.194, 0.28, 0.175], [0, 0.31, 0.217],
+    [0.194, 0.28, 0.175], [0.238, 0.165, 0.146]], 0.006);
+  line(body, ribbing, [[-0.22, 0.152, 0.147], [0, 0.147, 0.206], [0.22, 0.152, 0.147]], 0.005);
 
   const head = new T.Group();
   head.position.set(0, 0.99, 0.035);
@@ -219,15 +232,14 @@ function createAvatar(canvas, stage, T, motionPreference) {
   oval(head, skin, [0, 0.24, 0], [0.28, 0.34, 0.24], headShape);
   oval(head, skin, [0.004, 0.263, 0.229], [0.034, 0.057, 0.039]);
   oval(head, skin, [0.007, 0.225, 0.252], [0.047, 0.036, 0.047]);
-  const smile = line(head, lips, [[-0.058, 0.151, 0.23], [0.003, 0.143, 0.24], [0.06, 0.155, 0.232]], 0.0075);
-  const mouth = oval(head, lips, [0.003, 0.149, 0.239], [0.044, 0.014, 0.009]);
-  mouth.visible = false;
+  line(head, lips, [[-0.058, 0.151, 0.23], [0.003, 0.143, 0.24], [0.06, 0.155, 0.232]], 0.0075);
 
   const eyeGroups = [-1, 1].map((side) => {
     oval(head, skin, [side * 0.276, 0.227, -0.008], [0.067, 0.085, 0.052]);
     oval(head, lips, [side * 0.3, 0.229, 0.031], [0.024, 0.044, 0.009]);
     line(head, hair, [[side * 0.052, 0.345, 0.223], [side * 0.105, 0.355, 0.218], [side * 0.153, 0.345, 0.192]], 0.009);
-    line(body, cord, [[side * 0.091, 0.84, 0.26], [side * 0.123, 0.72, 0.265], [side * 0.138, 0.61, 0.253]], 0.009);
+    line(body, cord, [[side * 0.091, 0.817, 0.156], [side * 0.109, 0.736, 0.219],
+      [side * 0.117, 0.645, 0.229], [side * 0.127, 0.563 - 0.035 * side, 0.226]], 0.007);
     const eye = new T.Group();
     eye.position.set(side * 0.105, 0.294, 0.215);
     head.add(eye);
@@ -277,35 +289,66 @@ function createAvatar(canvas, stage, T, motionPreference) {
     mesh.quaternion.setFromUnitVectors(up, axis.normalize());
   }
 
-  const upper = oval(body, fleece, [0, 0, 0], [1, 1, 1]);
-  const lower = oval(body, fleece, [0, 0, 0], [1, 1, 1]);
-  const cuff = oval(body, ribbing, [0, 0, 0], [1, 1, 1]);
-  const restingUpper = oval(body, fleece, [0, 0, 0], [1, 1, 1]);
-  const restingLower = oval(body, fleece, [0, 0, 0], [1, 1, 1]);
+  const upperSleeveShape = lathe([
+    [0, -1], [0.68, -1], [0.92, -0.76], [1, -0.43], [0.94, 0.27], [0.83, 0.78], [0.71, 1], [0, 1]
+  ]);
+  const lowerSleeveShape = lathe([
+    [0, -1], [0.87, -1], [1, -0.74], [0.92, -0.33], [0.77, 0.45], [0.73, 0.91], [0.68, 1], [0, 1]
+  ]);
+  const cuffShape = lathe([[0, -1], [0.96, -1], [1, -0.8], [0.94, 0.86], [0.89, 1], [0, 1]]);
+  const upper = oval(body, fleece, [0, 0, 0], [1, 1, 1], upperSleeveShape);
+  const lower = oval(body, fleece, [0, 0, 0], [1, 1, 1], lowerSleeveShape);
+  const cuff = oval(body, ribbing, [0, 0, 0], [1, 1, 1], cuffShape);
+  const restingUpper = oval(body, fleece, [0, 0, 0], [1, 1, 1], upperSleeveShape);
+  const restingLower = oval(body, fleece, [0, 0, 0], [1, 1, 1], lowerSleeveShape);
+  const restingCuff = oval(body, ribbing, [0, 0, 0], [1, 1, 1], cuffShape);
   const restingHand = oval(body, skin, [0, 0, 0], [0.054, 0.075, 0.048]);
   const restingShoulder = new T.Vector3(-0.31, 0.72, 0);
   const restingElbow = new T.Vector3();
   const restingWrist = new T.Vector3();
+  const restingCuffStart = new T.Vector3();
 
-  function poseRestingArm(gesture, sway) {
-    restingElbow.set(-0.47 - 0.045 * gesture, 0.32 + 0.03 * gesture, 0.03);
-    restingWrist.set(-0.4 - 0.24 * gesture + sway, 0.08 + 0.33 * gesture, 0.13 + 0.07 * gesture);
+  function poseRestingArm(sway) {
+    restingElbow.set(-0.448, 0.345, 0.031);
+    restingWrist.set(-0.391 + sway, -0.013, 0.11);
+    restingCuffStart.copy(restingWrist).lerp(restingElbow, 0.15);
     positionSleeve(restingUpper, restingShoulder, restingElbow, 0.142, 0.06);
-    positionSleeve(restingLower, restingElbow, restingWrist, 0.112, 0.055);
-    restingHand.position.copy(restingWrist).addScaledVector(axis, 0.052);
+    positionSleeve(restingLower, restingElbow, restingCuffStart, 0.113, 0.055);
+    positionSleeve(restingCuff, restingCuffStart, restingWrist, 0.079, 0.011);
+    restingHand.position.copy(restingWrist).addScaledVector(axis, 0.042);
     restingHand.quaternion.setFromUnitVectors(up, axis);
   }
 
   const hand = new T.Group();
   body.add(hand);
-  oval(hand, skin, [0, 0.081, 0], [0.065, 0.084, 0.031]);
-  for (const [x, y, length, angle] of [
-    [-0.048, 0.157, 0.055, 0.12], [-0.017, 0.18, 0.063, 0.04],
-    [0.017, 0.177, 0.06, -0.06], [0.05, 0.155, 0.052, -0.17]
-  ]) {
-    oval(hand, skin, [x, y, 0], [0.018, length, 0.02]).rotation.z = angle;
-  }
-  oval(hand, skin, [-0.064, 0.093, 0.006], [0.024, 0.049, 0.024]).rotation.z = 0.58;
+  const palmShape = lathe([
+    [0, -0.037], [0.039, -0.037], [0.043, 0.008], [0.058, 0.042],
+    [0.065, 0.091], [0.057, 0.118], [0.035, 0.127], [0, 0.129]
+  ]);
+  oval(hand, skin, [0, 0, 0], [1, 1, 0.57], palmShape);
+  const fingers = [
+    [-0.043, 0.101, 0.079, 0.16],
+    [-0.014, 0.113, 0.096, 0.06],
+    [0.015, 0.111, 0.09, -0.035],
+    [0.040, 0.098, 0.071, -0.17]
+  ].map(([x, y, length, spread], index) => {
+    const joint = new T.Group();
+    const tip = new T.Group();
+    const width = index === 3 ? 0.013 : 0.0145;
+    joint.position.set(x, y, -0.003);
+    tip.position.y = length * 0.55;
+    hand.add(joint);
+    joint.add(tip);
+    oval(joint, skin, [0, length * 0.24, 0], [width, length * 0.36, width]);
+    oval(tip, skin, [0, length * 0.195, 0], [width * 0.9, length * 0.26, width * 0.9]);
+    return { joint, tip, spread };
+  });
+  const thumb = new T.Group();
+  thumb.position.set(-0.048, 0.043, 0.008);
+  hand.add(thumb);
+  oval(thumb, skin, [0, 0.018, 0], [0.022, 0.031, 0.02]);
+  const thumbTip = oval(thumb, skin, [0.002, 0.045, 0.004], [0.016, 0.031, 0.016]);
+  thumbTip.rotation.x = 0.24;
 
   function smooth(start, end, value) {
     const x = Math.max(0, Math.min(1, (value - start) / (end - start)));
@@ -313,17 +356,25 @@ function createAvatar(canvas, stage, T, motionPreference) {
   }
 
   function poseArm(lift, sweep) {
-    const upperAngle = (-62 + 50 * lift) * Math.PI / 180;
-    const foreAngle = (-73 + 151 * lift + 14 * sweep) * Math.PI / 180;
-    elbow.set(0.36 * Math.cos(upperAngle), 0.36 * Math.sin(upperAngle), 0.044).add(shoulder);
-    direction.set(Math.cos(foreAngle), Math.sin(foreAngle), 0.22).normalize();
-    wrist.copy(elbow).addScaledVector(direction, 0.42);
-    cuffStart.copy(wrist).addScaledVector(direction, -0.072);
+    const upperAngle = (-74 + 62 * lift) * Math.PI / 180;
+    const foreAngle = (-91 + 171 * lift + 9 * sweep) * Math.PI / 180;
+    elbow.set(0.365 * Math.cos(upperAngle), 0.365 * Math.sin(upperAngle), 0.04 + 0.014 * lift).add(shoulder);
+    direction.set(Math.cos(foreAngle), Math.sin(foreAngle), 0.17 + 0.07 * lift).normalize();
+    wrist.copy(elbow).addScaledVector(direction, 0.388);
+    cuffStart.copy(wrist).addScaledVector(direction, -0.068);
     positionSleeve(upper, shoulder, elbow, 0.131, 0.055);
     positionSleeve(lower, elbow, cuffStart, 0.111, 0.045);
-    positionSleeve(cuff, cuffStart, wrist, 0.079, 0.019);
+    positionSleeve(cuff, cuffStart, wrist, 0.077, 0.011);
     hand.position.copy(wrist);
-    hand.rotation.z = foreAngle - Math.PI / 2 - sweep * 0.29;
+    hand.quaternion.setFromUnitVectors(up, direction);
+    hand.rotateY(0.34 * (1 - lift) - 0.13 * sweep);
+    hand.rotateZ(-0.25 * sweep);
+    for (const [index, { joint, tip, spread }] of fingers.entries()) {
+      const curl = (1 - lift) * (0.42 + index * 0.08);
+      joint.rotation.set(curl + Math.max(0, sweep) * 0.075, 0, spread * (0.53 + lift * 0.47));
+      tip.rotation.x = curl * 0.74;
+    }
+    thumb.rotation.set((1 - lift) * 0.37, 0, 0.37 + lift * 0.35);
   }
 
   let active = false;
@@ -332,9 +383,6 @@ function createAvatar(canvas, stage, T, motionPreference) {
   let waveStarted = performance.now();
   let nextWave = waveStarted + 7900;
   let gaze = null;
-  let raised = false;
-  let responseStarted = -10000;
-  let talking = false;
 
   function draw(now) {
     const still = motionPreference.matches;
@@ -351,10 +399,8 @@ function createAvatar(canvas, stage, T, motionPreference) {
       body.rotation.set(0, 0, 0);
       body.position.set(0, 0, 0);
       body.scale.y = 1;
-      smile.visible = true;
-      mouth.visible = false;
-      poseArm(raised ? 1 : 0, 0);
-      poseRestingArm(0, 0);
+      poseArm(0, 0);
+      poseRestingArm(0);
     } else {
       if (now >= nextWave) {
         waveStarted = now;
@@ -368,10 +414,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
       const aimX = gaze?.x ?? Math.sin(time * 0.85) * 0.57;
       const aimY = gaze?.y ?? Math.sin(time * 1.1) * 0.24;
       const easing = 1 - Math.exp(-8 * delta);
-      const reactionTime = (now - responseStarted) / 1000;
-      const reaction = smooth(0, 0.18, reactionTime) * (1 - smooth(0.5, 1.25, reactionTime));
-      const nod = lift * Math.sin(elapsed * Math.PI * 2.2) * 0.07
-        + reaction * Math.sin(reactionTime * Math.PI * 4) * 0.19;
+      const nod = lift * Math.sin(elapsed * Math.PI * 2.2) * 0.07;
       head.rotation.y += (aimX * 0.47 - head.rotation.y) * easing;
       head.rotation.x += (-aimY * 0.23 + nod - head.rotation.x) * easing;
       head.rotation.z = -head.rotation.y * 0.13;
@@ -380,10 +423,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
       body.position.x = Math.sin(time * 1.1) * 0.022;
       body.position.y = Math.sin(time * 2.1) * 0.008;
       body.scale.y = 1 + Math.sin(time * 1.7) * 0.006;
-      poseRestingArm(Math.max(reaction, talking ? 0.3 + 0.14 * Math.sin(time * 5) : 0), Math.sin(time * 2.1) * 0.013);
-      smile.visible = !talking;
-      mouth.visible = talking;
-      mouth.scale.y = 0.008 + 0.017 * Math.abs(Math.sin(time * 14 + Math.sin(time * 5)));
+      poseRestingArm(Math.sin(time * 2.1) * 0.013);
       const blink = 1 - 0.93 * Math.max(0, 1 - Math.abs(time % 4.6 - 4.4) / 0.09);
       eyeGroups.forEach(({ eye, gaze }) => {
         eye.scale.y = blink;
@@ -406,7 +446,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
     const height = stage.clientHeight;
     if (!width || !height) return;
     const aspect = width / height;
-    const span = Math.max(2.07, 2.17 / aspect);
+    const span = Math.max(3.1, 2.2 / aspect);
     camera.top = span / 2;
     camera.bottom = -camera.top;
     camera.right = camera.top * aspect;
@@ -420,7 +460,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
   stageResize.observe(stage);
   resize();
   poseArm(0, 0);
-  poseRestingArm(0, 0);
+  poseRestingArm(0);
   renderer.render(scene, camera);
 
   return {
@@ -437,14 +477,6 @@ function createAvatar(canvas, stage, T, motionPreference) {
       }
     },
     look(x, y) { gaze = { x, y }; },
-    lookAway() { gaze = null; },
-    react() { responseStarted = performance.now(); },
-    speak(value) { talking = value; },
-    wave() {
-      waveStarted = performance.now();
-      nextWave = waveStarted + 7900;
-      raised = !raised;
-      if (active && frame === undefined) frame = requestAnimationFrame(render);
-    }
+    lookAway() { gaze = null; }
   };
 }

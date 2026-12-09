@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="styles.css">
   <script src="theme.js"></script>
   <script src="script.js" defer></script>
-  <script src="avatar-chat.js" defer></script>
   <script src="contact-card.js" defer></script>
 </head>
 <body id="top">
@@ -166,55 +165,23 @@
               </form>
             </details>
           </div>
-          <div class="contact-card-area">
-            <figure class="contact-card">
-              <div class="contact-card-rotation">
-                <div class="contact-card-front">
-                  <img src="assets/rishabh-portrait.webp" alt="Rishabh Singh in a black hoodie, looking to the side" width="1122" height="1402" loading="lazy">
-                  <button class="contact-card-flip" type="button" hidden>
-                    <span>Flip to meet my avatar <span class="arrow-diagonal" aria-hidden="true"></span></span>
-                  </button>
-                </div>
-                <div class="contact-card-back" aria-hidden="true" inert>
-                  <button class="avatar-stage" type="button">
-                    <img class="avatar-studio" src="assets/editing-studio.webp" width="896" height="1120" alt="" loading="lazy">
-                    <img class="avatar-fallback" src="assets/contact-avatar.webp" width="192" height="192" alt="">
-                    <canvas aria-hidden="true" hidden></canvas>
-                    <span class="avatar-wave-label">Give me a wave</span>
-                  </button>
-                  <div class="contact-card-actions">
-                    <button class="avatar-chat-toggle" type="button" aria-controls="avatar-chat" aria-expanded="false">Chat with the avatar</button>
-                    <button class="contact-card-return" type="button">Back to photo</button>
-                  </div>
+          <figure class="contact-card">
+            <div class="contact-card-rotation">
+              <div class="contact-card-front">
+                <img src="assets/rishabh-portrait.webp" alt="Rishabh Singh in a black hoodie, looking to the side" width="1122" height="1402" loading="lazy">
+                <button class="contact-card-flip" type="button" hidden>
+                  <span>Flip to meet my avatar <span class="arrow-diagonal" aria-hidden="true"></span></span>
+                </button>
+              </div>
+              <div class="contact-card-back" aria-hidden="true" inert>
+                <div class="avatar-stage" role="img" aria-label="Rishabh’s full-body 3D avatar in the editing studio" tabindex="-1">
+                  <img class="avatar-studio" src="assets/editing-studio.webp" width="896" height="1120" alt="" loading="lazy">
+                  <img class="avatar-fallback" src="assets/contact-avatar-studio.webp" width="320" height="400" alt="">
+                  <canvas aria-hidden="true" hidden></canvas>
                 </div>
               </div>
-              <span class="avatar-status" role="status"></span>
-            </figure>
-            <section class="avatar-chat" id="avatar-chat" aria-labelledby="avatar-chat-title" hidden>
-              <h3 id="avatar-chat-title">Chat with my avatar</h3>
-              <div class="avatar-chat-log" role="log" aria-label="Avatar conversation" tabindex="0">
-                <p class="avatar-message">Hey, I’m Rishabh’s site avatar. I can answer quick questions about his edits, project briefs, and how to reach him.</p>
-              </div>
-              <div class="avatar-chat-prompts" role="group" aria-label="Suggested questions">
-                <button type="button" data-prompt="What does Rishabh edit?">Editing services</button>
-                <button type="button" data-prompt="How can I hire Rishabh?">Hiring</button>
-                <button type="button" data-prompt="What should I include in a project brief?">What to send</button>
-              </div>
-              <form class="avatar-chat-form">
-                <label for="avatar-question">Your question</label>
-                <div class="avatar-chat-input">
-                  <input id="avatar-question" type="text" maxlength="180" autocomplete="off" placeholder="Ask about your next edit" required>
-                  <button type="submit">Send</button>
-                </div>
-              </form>
-              <div class="avatar-chat-voice">
-                <button class="avatar-mic" type="button" aria-pressed="false" aria-describedby="avatar-mic-note" hidden>Use mic</button>
-                <button class="avatar-read" type="button" aria-pressed="false" hidden>Read replies aloud</button>
-              </div>
-              <p id="avatar-mic-note" class="avatar-chat-note" hidden>Voice input uses your browser’s speech service. You can check what it heard before sending.</p>
-              <p class="avatar-chat-notice" role="status"></p>
-            </section>
-          </div>
+            </div>
+          </figure>
         </div>
         <footer class="site-footer">
           <a class="wordmark" href="#top">RISHABH<span>.</span> SINGH</a>
