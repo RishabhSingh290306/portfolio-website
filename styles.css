@@ -6,14 +6,6 @@
 }
 
 @font-face {
-  font-family: Barlow Condensed;
-  src: url("assets/fonts/barlow-condensed-700-italic.woff2") format("woff2");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
   font-family: Inter;
   src: url("assets/fonts/inter-400.woff2") format("woff2");
   font-weight: 400;
@@ -31,28 +23,22 @@
   color-scheme: light dark;
   --ink: #151412;
   --paper: #f2efe9;
-  --page-bg: light-dark(#f8f2e9, #161922);
-  --page-text: light-dark(#2b211d, #edf0fa);
-  --surface: light-dark(#eee3d4, #222634);
-  --header-bg: light-dark(#f8f2e9, #171a24);
-  --contact-bg: light-dark(#f1e8db, #1d2130);
-  --hero-bg: light-dark(#f1e7d8, #171a25);
-  --muted: light-dark(#614f44, #c1c7db);
-  --accent: light-dark(#a33730, #c4baff);
-  --accent-on-dark: light-dark(#ff9d86, #c4baff);
-  --line: light-dark(#d4c5b6, #50566a);
+  --page-bg: light-dark(#f8f2e9, var(--ink));
+  --page-text: light-dark(#2b211d, var(--paper));
+  --surface: light-dark(#eee3d4, #211e1a);
+  --contact-bg: light-dark(#f1e8db, var(--ink));
+  --hero-bg: light-dark(#f1e7d8, #191715);
+  --muted: light-dark(#614f44, #c4bdb1);
+  --accent: light-dark(#a33730, #fa7969);
+  --accent-on-dark: light-dark(#ff9d86, #f05a49);
+  --line: light-dark(#d4c5b6, #49433a);
   --display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
-  --display-style: normal;
   --body: Inter, Arial, sans-serif;
   --gutter: clamp(1.25rem, 5.3vw, 6rem);
 }
 
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; --display-style: italic; }
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --display-style: italic; }
-}
+:root[data-theme="dark"] { color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -88,7 +74,7 @@ img { display: block; max-width: 100%; }
   position: sticky;
   inset-block-start: 0;
   z-index: 3;
-  background: var(--header-bg);
+  background: var(--page-bg);
   color: var(--page-text);
   border-bottom: 1px solid var(--line);
 }
@@ -114,7 +100,7 @@ img { display: block; max-width: 100%; }
 
 .wordmark {
   width: fit-content;
-  font: var(--display-style) 700 1.57rem / 1 var(--display);
+  font: 700 1.57rem / 1 var(--display);
   letter-spacing: 0.035em;
   white-space: nowrap;
 }
@@ -262,7 +248,6 @@ img { display: block; max-width: 100%; }
 .display {
   font-family: var(--display);
   font-weight: 700;
-  font-style: var(--display-style);
   font-size: clamp(3.7rem, 9.2vw, 9.5rem);
   line-height: 0.84;
   letter-spacing: -0.018em;
@@ -277,7 +262,7 @@ img { display: block; max-width: 100%; }
   line-height: 0.77;
 }
 
-.hero-title em { color: var(--accent); font-style: inherit; }
+.hero-title em { color: var(--accent); font-style: normal; }
 
 .hero-description {
   max-width: 21rem;
@@ -393,7 +378,7 @@ img { display: block; max-width: 100%; }
 
 .project-caption { padding-top: 0.85rem; }
 
-.project-caption h3 { font: var(--display-style) 700 clamp(1.8rem, 3.5vw, 3rem) / 1 var(--display); text-transform: uppercase; }
+.project-caption h3 { font: 700 clamp(1.8rem, 3.5vw, 3rem) / 1 var(--display); text-transform: uppercase; }
 
 .cut-notes {
   margin-top: 0.85rem;
@@ -483,7 +468,7 @@ img { display: block; max-width: 100%; }
   background: var(--page-bg);
 }
 
-.workflow-panel h4 { margin: 0; font: var(--display-style) 700 clamp(1.8rem, 3.4vw, 3.2rem) / 1 var(--display); text-transform: uppercase; }
+.workflow-panel h4 { margin: 0; font: 700 clamp(1.8rem, 3.4vw, 3.2rem) / 1 var(--display); text-transform: uppercase; }
 .workflow-panel p { max-width: 40rem; color: var(--muted); }
 
 .text-link {
@@ -525,7 +510,7 @@ img { display: block; max-width: 100%; }
 }
 
 .contact-link:hover { background: var(--surface); }
-.contact-link-title { font: var(--display-style) 700 1.65rem / 1 var(--display); text-transform: uppercase; }
+.contact-link-title { font: 700 1.65rem / 1 var(--display); text-transform: uppercase; }
 .contact-link-detail { grid-row: 2; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
 .contact-link .arrow-diagonal { grid-column: 2; grid-row: 1 / span 2; color: var(--accent); }
 
@@ -709,7 +694,7 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   margin-bottom: 0.7rem;
 }
 
-.video-dialog-header h2 { font: var(--display-style) 700 2rem / 1 var(--display); text-transform: uppercase; }
+.video-dialog-header h2 { font: 700 2rem / 1 var(--display); text-transform: uppercase; }
 
 .close-video {
   width: 2.5rem;
