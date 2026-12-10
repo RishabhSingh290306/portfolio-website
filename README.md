@@ -1,6 +1,6 @@
 # Rishabh Singh | Video Editing Portfolio
 
-A static portfolio with a showreel, project playback, an editor profile, and an Instagram contact link.
+A static portfolio with a showreel, project playback, a vertical gallery, an editing workflow, and contact links.
 
 ## Run locally
 
@@ -22,6 +22,7 @@ The contact section links to Gmail and Instagram. To update either, change its d
 
 - Each vlog card lists hover preview times in seconds in `data-preview-times`. Keep its cover time last. The hover preview uses the card’s Cloudinary poster URL with a different time offset. The Behind the Cut notes are text inside each card.
 - Existing timestamp links still open the matching video. Keep each clip’s `data-video-id` stable so those links keep working.
-- The editing timeline in About uses pairs of tabs and panels. Keep each tab’s `aria-controls` value aligned with its panel ID when editing the stages.
+- The vertical gallery contains temporary stills. To add a video, turn its `.vertical-cover` into a link with the video URL in `href`, a portrait thumbnail in `data-poster`, a unique `data-video-id`, the player title in `data-title`, and `data-format="portrait"`. Update its `figcaption` and give the link a play label.
+- The editing timeline below the gallery uses pairs of tabs and panels. Keep each tab’s `aria-controls` value aligned with its panel ID when editing the stages.
 - The Contact photo card builds its full-body avatar in `contact-card.js` and loads the bundled Three.js renderer only when opened. Three.js 0.183.2 is included under its MIT license in `assets/three-LICENSE.txt`. Browsers without WebGL use a still of the same avatar.
 - The brief form populates a Gmail compose link addressed to the same account as the Gmail contact link. Update both addresses if the recipient changes.

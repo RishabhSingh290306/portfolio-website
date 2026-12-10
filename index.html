@@ -21,7 +21,7 @@
       <a class="wordmark" href="#top">Rishabh Singh</a>
       <nav class="main-nav" aria-label="Main navigation">
         <a href="#work">Edits</a>
-        <a href="#about">About me</a>
+        <a href="#about">Vertical edits</a>
         <a class="contact-avatar" href="#contact" aria-label="Get in touch with Rishabh">
           <picture>
             <source media="(prefers-reduced-motion: no-preference)" srcset="assets/contact-wave.webp">
@@ -90,16 +90,43 @@
       </div>
     </section>
 
-    <section class="about section" id="about" aria-labelledby="about-title">
-      <div class="shell about-grid">
-        <div class="about-copy reveal">
-          <h2 class="display" id="about-title">Meet<br>the editor<span>.</span></h2>
-          <p>My favorite part of editing is finding a story in a folder full of clips. I start with a moment worth building around, then use sound and pacing to give the rest of the footage a reason to be there.</p>
-          <a class="text-link" href="#contact">Talk through a project <span class="arrow-diagonal" aria-hidden="true"></span></a>
+    <section class="about section" id="about" aria-labelledby="vertical-title">
+      <div class="shell vertical-carousel reveal">
+        <div class="section-heading">
+          <h2 class="display" id="vertical-title">Vertical edits<span>.</span></h2>
+          <p class="work-intro">A 9:16 gallery for my short-form work. Stills for now, with finished edits on the way.</p>
         </div>
-        <figure class="about-image reveal">
-          <img src="assets/camera.webp" alt="A vintage cinema camera caught in a beam of light" width="768" height="512" loading="lazy">
-        </figure>
+        <div class="vertical-controls" hidden>
+          <div class="vertical-progress" aria-hidden="true"><span></span></div>
+          <button class="vertical-previous" type="button" aria-label="Previous vertical edit" aria-controls="vertical-track"><span aria-hidden="true"></span></button>
+          <button class="vertical-next" type="button" aria-label="Next vertical edit" aria-controls="vertical-track"><span aria-hidden="true"></span></button>
+        </div>
+        <ol class="vertical-track" id="vertical-track" role="list" aria-label="Vertical edit previews" tabindex="0">
+          <li>
+            <figure>
+              <div class="vertical-cover"><img src="assets/vertical-after-dark.webp" width="468" height="832" alt="A walker on a rain-soaked street at night" loading="lazy"></div>
+              <figcaption>After dark</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <div class="vertical-cover"><img src="assets/vertical-side-street.webp" width="468" height="832" alt="A yellow scooter on a sunlit sandstone street" loading="lazy"></div>
+              <figcaption>Side street</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <div class="vertical-cover"><img src="assets/vertical-in-transit.webp" width="468" height="832" alt="Trees streak past a blue train window" loading="lazy"></div>
+              <figcaption>In transit</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <div class="vertical-cover"><img src="assets/vertical-first-light.webp" width="468" height="832" alt="A person stands on a misty shore" loading="lazy"></div>
+              <figcaption>First light</figcaption>
+            </figure>
+          </li>
+        </ol>
       </div>
       <div class="shell workflow reveal">
         <h3 class="display" id="workflow-title">From footage to finish<span>.</span></h3>
