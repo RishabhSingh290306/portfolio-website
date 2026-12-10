@@ -345,7 +345,6 @@ if (typeof dialog.showModal === 'function') {
     dialog.classList.remove('is-closing');
     dialog.classList.toggle('is-opening', animateOpening);
     dialog.classList.toggle('is-portrait', link.dataset.format === 'portrait');
-    dialog.classList.toggle('is-wide', link.dataset.format === 'wide');
     video.controls = transport.hidden && !animateOpening;
     video.poster = link.dataset.poster;
     video.src = link.href;
