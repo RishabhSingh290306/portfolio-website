@@ -348,6 +348,41 @@ img { display: block; max-width: 100%; }
 
 .work-intro { max-width: 22rem; color: var(--muted); }
 
+.nandani-section {
+  background:
+    radial-gradient(ellipse at 18% 25%, light-dark(#f9dce4, #43262f), transparent 68%),
+    light-dark(#fff6f0, #21191e);
+  color: light-dark(#432530, #f9e6eb);
+}
+
+.nandani-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 76rem;
+}
+
+.nandani-dedication h2 {
+  margin-bottom: 1.25rem;
+  font: 600 clamp(3.1rem, 6.4vw, 6.5rem) / 1.12 "Dancing Script", "Segoe Script", cursive;
+}
+
+.nandani-dedication p { max-width: 38ch; font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.8; }
+.nandani-dedication p span { color: light-dark(#9f3c5c, #ffa6c2); }
+
+.nandani-film.project-media {
+  aspect-ratio: 16 / 9;
+  border: 1px solid light-dark(#e1b9c4, #78515f);
+  border-radius: 0.9rem;
+  background: #271922;
+  box-shadow: 0 1.2rem 3.5rem light-dark(#6f354833, #0008);
+}
+
+@media (max-width: 46rem) {
+  .nandani-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
 .work-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -816,6 +851,7 @@ body:has(.video-dialog[open]) { overflow: hidden; }
 
 .close-video:hover { color: var(--accent); }
 .video-dialog video { display: block; width: 100%; max-height: 68svh; aspect-ratio: 3 / 2; background: black; color-scheme: dark; }
+.video-dialog.is-wide video { aspect-ratio: 16 / 9; }
 .video-dialog.is-portrait { --portrait-height: min(66svh, 42rem); width: min(calc(100% - 2rem), calc(var(--portrait-height) * 9 / 16 + 2rem + 2px)); }
 .video-dialog.is-portrait video { aspect-ratio: 9 / 16; max-height: var(--portrait-height); }
 .video-stage:fullscreen {
