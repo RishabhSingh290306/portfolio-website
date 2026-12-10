@@ -206,9 +206,7 @@
                   <img class="avatar-studio" src="assets/editing-studio.webp" width="896" height="1120" alt="" loading="lazy">
                   <img class="avatar-fallback" src="assets/contact-avatar-studio.webp" width="320" height="400" alt="">
                   <canvas aria-hidden="true" hidden></canvas>
-                  <button class="avatar-interact" type="button" aria-label="Interact with Rishabh’s 3D avatar" aria-describedby="avatar-keys" aria-keyshortcuts="W">
-                    <span aria-hidden="true">Tap the face or hoodie</span>
-                  </button>
+                  <button class="avatar-interact" type="button" aria-label="Interact with Rishabh’s 3D avatar" aria-describedby="avatar-keys" aria-keyshortcuts="W"></button>
                   <span id="avatar-keys" hidden>Tap the face for a cheek rub or the hoodie for a wave. With the keyboard, press Enter for a cheek rub or W for a wave.</span>
                   <span class="avatar-reaction" role="status"></span>
                 </div>
@@ -230,7 +228,22 @@
       <h2 id="video-title">Video player</h2>
       <form method="dialog"><button class="close-video" aria-label="Close video" autofocus>×</button></form>
     </div>
-    <video controls controlslist="nodownload" playsinline preload="metadata"></video>
+    <div class="video-stage">
+      <video controls controlslist="nodownload" playsinline preload="metadata"></video>
+      <fieldset class="video-transport" aria-label="Playback controls" hidden disabled>
+        <div class="video-seek">
+          <input class="video-scrubber" type="range" aria-label="Video timeline" min="0" max="0" step="0.01" value="0">
+          <div class="video-moments" role="group" aria-label="Key moments"></div>
+        </div>
+        <div class="video-transport-row">
+          <button class="video-play" type="button">Play</button>
+          <span class="video-time">0:00 / 0:00</span>
+          <button class="video-mute" type="button">Mute</button>
+          <input class="video-volume" type="range" aria-label="Volume" min="0" max="1" step="0.05" value="1">
+          <button class="video-fullscreen" type="button" aria-label="Enter full screen" title="Full screen">⛶</button>
+        </div>
+      </fieldset>
+    </div>
     <div class="video-speed">
       <label for="video-speed">Playback speed</label>
       <select id="video-speed">
