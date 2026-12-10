@@ -202,10 +202,15 @@
                 </button>
               </div>
               <div class="contact-card-back" aria-hidden="true" inert>
-                <div class="avatar-stage" role="img" aria-label="Rishabh’s full-body 3D avatar in the editing studio" tabindex="-1">
+                <div class="avatar-stage">
                   <img class="avatar-studio" src="assets/editing-studio.webp" width="896" height="1120" alt="" loading="lazy">
                   <img class="avatar-fallback" src="assets/contact-avatar-studio.webp" width="320" height="400" alt="">
                   <canvas aria-hidden="true" hidden></canvas>
+                  <button class="avatar-interact" type="button" aria-label="Interact with Rishabh’s 3D avatar" aria-describedby="avatar-keys" aria-keyshortcuts="W">
+                    <span aria-hidden="true">Tap the face or hoodie</span>
+                  </button>
+                  <span id="avatar-keys" hidden>Tap the face for a cheek rub or the hoodie for a wave. With the keyboard, press Enter for a cheek rub or W for a wave.</span>
+                  <span class="avatar-reaction" role="status"></span>
                 </div>
                 <button class="contact-card-return" type="button">Back to photo</button>
               </div>

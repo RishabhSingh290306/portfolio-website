@@ -657,7 +657,7 @@ img { display: block; max-width: 100%; }
 }
 
 .contact-card-flip { background: linear-gradient(0deg, #0009, transparent 30%); }
-.contact-card-flip:focus-visible, .avatar-stage:focus-visible { outline-offset: -5px; }
+.contact-card-flip:focus-visible, .avatar-interact:focus-visible { outline-offset: -5px; }
 
 .contact-card-flip > span {
   position: absolute;
@@ -708,6 +708,61 @@ img { display: block; max-width: 100%; }
 .avatar-stage canvas { display: block; width: 100%; height: 100%; }
 .avatar-stage canvas[hidden], .avatar-fallback[hidden] { display: none; }
 .avatar-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+.avatar-interact {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.avatar-interact span, .avatar-reaction {
+  position: absolute;
+  background: #171513eb;
+  color: #fff8ef;
+  border: 1px solid #ffffff50;
+  line-height: 1.2;
+}
+
+.avatar-interact span {
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.72rem;
+}
+
+.avatar-reaction {
+  top: 19%;
+  left: 58%;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.7rem 0.7rem 0.7rem 0.15rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.avatar-reaction:empty { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-reaction:not(:empty) { animation: avatar-reaction-in 250ms cubic-bezier(.18, .75, .3, 1.3) both; }
+  .avatar-stage[data-reaction="cheek"] .avatar-fallback { animation: avatar-fallback-recoil 380ms ease-out; }
+  .avatar-stage[data-reaction="wave"] .avatar-fallback { animation: avatar-fallback-greet 430ms ease-out; }
+  @keyframes avatar-reaction-in {
+    from { transform: translateY(0.45rem) scale(0.88); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @keyframes avatar-fallback-recoil {
+    24% { transform: translateX(-0.35rem) rotate(-3deg); }
+    61% { transform: rotate(1deg); }
+  }
+  @keyframes avatar-fallback-greet {
+    42% { transform: translateY(-0.25rem); }
+  }
+}
 
 .contact-card-return {
   position: absolute;
