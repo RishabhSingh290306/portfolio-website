@@ -12,6 +12,9 @@
   const fallback = stage.querySelector('.avatar-fallback');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const viewerUrl = new URL('assets/three-avatar.min.js', document.currentScript.src);
+  const flightLayer = document.createElement('div');
+  flightLayer.className = 'avatar-flight';
+  flightLayer.setAttribute('aria-hidden', 'true');
   let inView = true;
   let loadingViewer;
   let avatar;
@@ -21,6 +24,12 @@
   let lastInteraction = -Infinity;
   let keyboardSide = 1;
   let cheekTaps = [];
+  let lastTap;
+  let tapTimer;
+  let grab;
+  let returnFlight;
+  let clickPointerType;
+  let ignoreClick = false;
 
   function clearReaction() {
     clearTimeout(reactionTimer);
@@ -31,7 +40,7 @@
   }
 
   function updateActivity() {
-    avatar?.setActive(!back.inert && inView && !document.hidden);
+    avatar?.setActive(!back.inert && (inView || flightLayer.isConnected) && !document.hidden);
     followPointer();
   }
 
@@ -43,7 +52,10 @@
     activityObserver.observe(card);
   }
 
-  document.addEventListener('visibilitychange', updateActivity);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) finishGrab(false);
+    updateActivity();
+  });
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) resetGaze();
     updateActivity();
@@ -58,6 +70,7 @@
       document.head.append(library);
     }).then(() => {
       avatar = createAvatar(canvas, stage, PortfolioThree, reducedMotion);
+      if (flightLayer.isConnected) avatar.setHeld(true);
       if (currentReaction) avatar.react(...currentReaction);
       canvas.hidden = false;
       fallback.hidden = true;
@@ -68,6 +81,7 @@
   }
 
   function setFlipped(next) {
+    finishGrab(false);
     clearReaction();
     cheekTaps = [];
     front.inert = true;
@@ -95,7 +109,7 @@
 
   function playReaction(kind, side) {
     const now = performance.now();
-    if (back.inert || stage.dataset.reaction === 'tumble') return;
+    if (back.inert || flightLayer.isConnected || stage.dataset.reaction === 'tumble') return;
     if (kind === 'cheek') {
       cheekTaps = cheekTaps.filter((time) => now - time <= 2600);
       cheekTaps.push(now);
@@ -117,12 +131,130 @@
     reactionTimer = setTimeout(clearReaction, duration);
   }
 
+  function clearTap() {
+    clearTimeout(tapTimer);
+    lastTap = undefined;
+    delete interact.dataset.grabReady;
+  }
+
+  function moveGrab(x, y) {
+    const nextX = Math.max(0, Math.min(innerWidth, x));
+    const nextY = Math.max(0, Math.min(innerHeight, y));
+    avatar?.swing(nextX - grab.x, nextY - grab.y);
+    grab.x = nextX;
+    grab.y = nextY;
+    const lift = reducedMotion.matches ? 0 : 14;
+    flightLayer.style.transform = `translate3d(${nextX - grab.startX}px, ${nextY - grab.startY - lift}px, 0)`;
+  }
+
+  function pickUp() {
+    if (!grab || grab.picked || back.inert || stage.dataset.reaction === 'tumble') return;
+    clearReaction();
+    cheekTaps = [];
+    const { left, top, width, height } = stage.getBoundingClientRect();
+    grab.picked = true;
+    Object.assign(flightLayer.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+    document.body.append(flightLayer);
+    flightLayer.append(fallback, canvas);
+    stage.dataset.carrying = '';
+    reactionLabel.textContent = 'Avatar picked up.';
+    avatar?.setHeld(true);
+    updateActivity();
+    moveGrab(grab.x, grab.y);
+  }
+
+  function returnAvatar(animate) {
+    if (!flightLayer.isConnected) return;
+    returnFlight?.cancel();
+    returnFlight = undefined;
+
+    function restore() {
+      returnFlight?.cancel();
+      returnFlight = undefined;
+      stage.insertBefore(fallback, interact);
+      stage.insertBefore(canvas, interact);
+      flightLayer.remove();
+      delete stage.dataset.carrying;
+      avatar?.setHeld(false);
+      updateActivity();
+    }
+
+    const target = stage.getBoundingClientRect();
+    if (!animate || !inView || reducedMotion.matches) {
+      restore();
+      return;
+    }
+    const x = target.left - parseFloat(flightLayer.style.left);
+    const y = target.top - parseFloat(flightLayer.style.top);
+    const animation = flightLayer.animate([
+      { transform: flightLayer.style.transform },
+      { transform: `translate3d(${x}px, ${y}px, 0)` }
+    ], { duration: 390, easing: 'cubic-bezier(.16,.74,.25,1)', fill: 'forwards' });
+    returnFlight = animation;
+    animation.finished.then(() => {
+      if (returnFlight === animation) restore();
+    }, () => {});
+  }
+
+  function finishGrab(animate = true) {
+    clearTap();
+    if (grab) {
+      clearTimeout(grab.timer);
+      const { id, picked } = grab;
+      grab = undefined;
+      if (id !== null && interact.hasPointerCapture(id)) interact.releasePointerCapture(id);
+      if (picked) {
+        ignoreClick = id !== null;
+        reactionLabel.textContent = '';
+        returnAvatar(animate);
+      }
+    } else if (!animate) {
+      returnAvatar(false);
+    }
+  }
+
+  interact.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0 || grab || back.inert || flightLayer.isConnected) return;
+    ignoreClick = false;
+    const { clientX: x, clientY: y, pointerType: type, pointerId: id } = event;
+    clickPointerType = type;
+    const closeTap = lastTap?.type === type && performance.now() - lastTap.time <= 400
+      && Math.hypot(lastTap.x - x, lastTap.y - y) <= 44;
+    if (!closeTap || stage.dataset.reaction === 'tumble') {
+      clearTap();
+      return;
+    }
+    clearTimeout(tapTimer);
+    lastTap = undefined;
+    grab = { id, x, y, startX: x, startY: y, timer: setTimeout(pickUp, 170) };
+    interact.setPointerCapture(id);
+  });
+  interact.addEventListener('pointermove', (event) => {
+    if (grab?.id !== event.pointerId) return;
+    const { clientX: x, clientY: y } = event;
+    if (!grab.picked && Math.hypot(x - grab.startX, y - grab.startY) >= 9) pickUp();
+    if (grab.picked) moveGrab(x, y);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    interact.addEventListener(type, (event) => {
+      if (grab?.id === event.pointerId) finishGrab();
+    });
+  }
+  interact.addEventListener('contextmenu', (event) => {
+    if (grab) event.preventDefault();
+  });
+
   interact.addEventListener('click', (event) => {
     if (!event.detail) {
       playReaction('cheek', keyboardSide);
       keyboardSide *= -1;
       return;
     }
+    if (ignoreClick || flightLayer.isConnected) return;
+    lastTap = { x: event.clientX, y: event.clientY, type: event.pointerType || clickPointerType, time: performance.now() };
+    interact.dataset.grabReady = '';
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(clearTap, 400);
     const bounds = stage.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width;
     const y = (event.clientY - bounds.top) / bounds.height;
@@ -130,13 +262,32 @@
     playReaction(y < split.y ? 'cheek' : 'wave', x < split.x ? -1 : 1);
   });
   interact.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === 'w' && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    const key = event.key.toLowerCase();
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (key === 'g' && !event.repeat && !grab && !flightLayer.isConnected && stage.dataset.reaction !== 'tumble') {
+      const bounds = stage.getBoundingClientRect();
+      const x = bounds.left + bounds.width / 2;
+      const y = bounds.top + bounds.height / 2;
+      grab = { id: null, x, y, startX: x, startY: y };
+      pickUp();
+    } else if (grab?.id === null && grab.picked) {
+      const step = { arrowleft: [-28, 0], arrowright: [28, 0], arrowup: [0, -28], arrowdown: [0, 28] }[key];
+      if (step) {
+        event.preventDefault();
+        moveGrab(grab.x + step[0], grab.y + step[1]);
+      } else if (key === 'g' && !event.repeat) {
+        finishGrab();
+      }
+    } else if (key === 'w' && !event.repeat) {
       playReaction('wave', 1);
     }
   });
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && grab) finishGrab();
+  });
 
   function followPointer() {
-    if (!pointer || back.inert || !inView || document.hidden || reducedMotion.matches) return;
+    if (!pointer || back.inert || !inView || document.hidden || reducedMotion.matches || flightLayer.isConnected) return;
     const bounds = stage.getBoundingClientRect();
     const centerX = bounds.left + bounds.width / 2;
     const centerY = bounds.top + bounds.height / 2;
@@ -164,8 +315,14 @@
     followPointer();
   }, { passive: true });
   window.addEventListener('scroll', followPointer, { passive: true });
+  window.addEventListener('resize', () => {
+    if (flightLayer.isConnected) finishGrab(false);
+  });
   document.documentElement.addEventListener('pointerleave', resetGaze);
-  window.addEventListener('blur', resetGaze);
+  window.addEventListener('blur', () => {
+    finishGrab(false);
+    resetGaze();
+  });
   flip.hidden = false;
 })();
 
@@ -596,12 +753,64 @@ function createAvatar(canvas, stage, T, motionPreference) {
   let lookYaw = 0;
   let reaction;
   let tumbleStart;
+  let heldSince;
+  let gripX = 0;
+  let gripY = 0;
+  let swingX = 0;
+  let swingY = 0;
+
+  function poseHeld(now, delta, still) {
+    const elapsed = (now - heldSince) / 1000;
+    const lift = still ? 1 : smooth(0, 0.24, elapsed);
+    const follow = 1 - Math.exp(-11 * delta);
+    swingX += (gripX - swingX) * follow;
+    swingY += (gripY - swingY) * follow;
+    gripX *= Math.exp(-7 * delta);
+    gripY *= Math.exp(-7 * delta);
+    const kick = still ? 0 : Math.sin(elapsed * 13) * 0.11 * lift;
+
+    rig.rotation.set(still ? 0 : swingY, 0, still ? 0 : swingX);
+    rig.position.y = still ? 0 : 0.05 * lift;
+    body.position.set(0, 0, 0);
+    body.rotation.set(0, 0, 0);
+    body.scale.y = 1;
+    head.rotation.set(-0.13 * lift, 0, still ? 0 : -0.48 * swingX);
+    eyeGroups.forEach(({ eye, gaze }) => {
+      eye.scale.y = 1 + 0.23 * lift;
+      gaze.position.set(0, 0, 0);
+      gaze.scale.setScalar(1 - 0.15 * lift);
+    });
+    surprise.visible = true;
+    surprise.scale.y = 0.034;
+    mouth.visible = false;
+
+    for (const { side, leg } of legs) {
+      leg.rotation.x = -0.13 * lift + kick * side;
+      leg.rotation.z = side * (0.074 + 0.11 * lift);
+    }
+    poseArm(0, 0);
+    poseRestingArm(0);
+    for (const side of [-1, 1]) {
+      const arm = arms[side];
+      arm.elbow.x += side * 0.16 * lift;
+      arm.wrist.x += side * 0.33 * lift;
+      arm.wrist.y += 0.20 * lift + 0.25 * kick * side;
+      arm.wrist.z += 0.14 * lift;
+      positionBentArm(arm, side);
+      arm.hand.quaternion.setFromUnitVectors(up, axis);
+    }
+  }
 
   function draw(now) {
     const still = motionPreference.matches;
     const time = now / 1000;
     const delta = Math.min((now - (lastRender ?? now - 16)) / 1000, 0.08);
     lastRender = now;
+    if (heldSince !== undefined) {
+      poseHeld(now, delta, still);
+      renderer.render(scene, camera);
+      return;
+    }
     const reactionTime = reaction ? (now - reaction.started) / 1000 : Infinity;
     if (reaction?.kind === 'tumble') {
       poseTumble(reaction.side, still ? 1.27 : reactionTime);
@@ -739,6 +948,20 @@ function createAvatar(canvas, stage, T, motionPreference) {
       reaction = undefined;
       tumbleStart = undefined;
       if (active && frame === undefined) frame = requestAnimationFrame(render);
+    },
+    setHeld(value) {
+      heldSince = value ? performance.now() : undefined;
+      gripX = gripY = swingX = swingY = 0;
+      for (const { mesh } of groundShadows) mesh.visible = !value;
+      if (!value) {
+        surprise.scale.y = 0.025;
+        eyeGroups.forEach(({ gaze }) => gaze.scale.setScalar(1));
+      }
+      if (active && frame === undefined) frame = requestAnimationFrame(render);
+    },
+    swing(dx, dy) {
+      gripX = Math.max(-0.36, Math.min(0.36, dx * 0.035));
+      gripY = Math.max(-0.19, Math.min(0.19, dy * 0.015));
     },
     look(x, y) { gaze = { x, y }; },
     lookAway() { gaze = null; }

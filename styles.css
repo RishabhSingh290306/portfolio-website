@@ -748,6 +748,29 @@ img { display: block; max-width: 100%; }
   touch-action: manipulation;
 }
 
+.avatar-interact[data-grab-ready] { touch-action: none; cursor: grab; }
+.avatar-stage[data-carrying] .avatar-interact { cursor: grabbing; }
+
+.avatar-flight {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.avatar-flight canvas { display: block; width: 100%; height: 100%; }
+.avatar-flight > [hidden] { display: none; }
+.avatar-flight:has(canvas[hidden])::after {
+  position: absolute;
+  top: 19%;
+  left: 58%;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.65rem;
+  background: #171513eb;
+  color: #fff8ef;
+  font-size: 0.8rem;
+  content: "Whoa!";
+}
+
 .avatar-reaction {
   position: absolute;
   background: #171513eb;
@@ -764,6 +787,7 @@ img { display: block; max-width: 100%; }
 }
 
 .avatar-reaction:empty { opacity: 0; }
+.avatar-stage[data-carrying] .avatar-reaction { clip-path: inset(50%); }
 
 .avatar-stage[data-reaction="tumble"] .avatar-fallback {
   transform: translateY(34%) rotate(90deg) scale(0.72);
