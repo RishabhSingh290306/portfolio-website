@@ -19,7 +19,7 @@ if ('IntersectionObserver' in window) {
       target.classList.toggle('heading-flip-visible', isIntersecting);
     }
   }, { threshold: 0.25 });
-  document.querySelectorAll('main :is(h1, h2, h3, h4)').forEach((heading) => headingObserver.observe(heading));
+  document.querySelectorAll('main :is(h1, h2)').forEach((heading) => headingObserver.observe(heading));
 }
 
 const header = document.querySelector('.site-header');
