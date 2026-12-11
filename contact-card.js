@@ -110,7 +110,7 @@
     clearReaction();
     currentReaction = [kind, side, now];
     stage.dataset.reaction = kind;
-    const reactions = { cheek: ['Whoa!', 2050], wave: ['Hey there!', 1820], tumble: ['Oof!', 3250] };
+    const reactions = { cheek: ['Whoa!', 2050], wave: ['Hey there!', 1820], tumble: ['Oof!', 3600] };
     const [message, duration] = reactions[kind];
     reactionLabel.textContent = message;
     avatar?.react(...currentReaction);
@@ -237,6 +237,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
   scene.add(rig);
   const lowerBody = new T.Group();
   rig.add(lowerBody);
+  const legs = [];
   const legShape = lathe([
     [0, -0.99], [0.105, -0.99], [0.119, -0.94], [0.132, -0.78], [0.147, -0.64],
     [0.141, -0.51], [0.163, -0.35], [0.19, -0.14], [0.195, 0.02], [0.167, 0.14], [0, 0.15]
@@ -266,6 +267,8 @@ function createAvatar(canvas, stage, T, motionPreference) {
     shoe.position.set(side * 0.236, -1.039, 0.084);
     shoe.rotation.y = side * 0.12;
     lowerBody.add(shoe);
+    leg.attach(shoe);
+    legs.push({ side, leg });
     oval(shoe, tread, [0, -0.018, 0.03], [1, 0.55, 1.59], soleShape);
     oval(shoe, sole, [0, 0, 0.033], [1, 0.68, 1.6], soleShape);
     oval(shoe, sneaker, [0, 0.024, 0.034], [1, 1, 1.55], shoeShape);
@@ -497,12 +500,13 @@ function createAvatar(canvas, stage, T, motionPreference) {
     arm.hand.quaternion.slerp(handTilt, amount);
   }
 
-  function positionRig(side, fall, angle, bounce) {
-    rig.rotation.set(0, side * 0.73 * fall, side * angle, 'YXZ');
+  function positionRig(side, fall, angle, settle, tuck = 0) {
+    rig.rotation.set(0, side * (0.73 * fall - 0.18 * tuck), side * angle, 'YXZ');
     // Ease the model back across the studio floor so the full pose stays in frame.
-    rig.scale.setScalar(1 - fall * 0.13);
-    rig.position.set((0.24 + side * 0.24) * fall,
-      -1.102 + 1.102 * Math.cos(angle) + 0.34 * Math.sin(Math.abs(angle)) + 0.12 * fall + bounce, -0.68 * fall);
+    rig.scale.setScalar(1 - fall * 0.11);
+    rig.position.set((0.24 + side * 0.24) * fall - side * 0.09 * tuck,
+      -1.102 + 1.102 * Math.cos(angle) + 0.34 * Math.sin(Math.abs(angle)) + 0.12 * fall - settle - 0.09 * tuck,
+      -0.68 * fall);
 
     for (const { mesh, width, depth } of groundShadows) {
       mesh.position.x = rig.position.x - side * fall * 0.18;
@@ -512,37 +516,74 @@ function createAvatar(canvas, stage, T, motionPreference) {
     }
   }
 
-  function poseTumble(side, time) {
-    const fall = smooth(0.12, 0.69, time) * (1 - smooth(1.75, 2.98, time));
-    const windup = smooth(0, 0.10, time) * (1 - smooth(0.10, 0.25, time));
-    const bump = smooth(0.68, 0.80, time) * (1 - smooth(0.80, 0.94, time));
-    const shake = Math.sin((time - 0.91) * 23) * smooth(0.91, 1.07, time) * (1 - smooth(1.46, 1.72, time));
-    positionRig(side, fall, Math.PI / 2 * fall - 0.12 * windup - 0.05 * bump, 0.12 * bump);
+  function captureTumbleStart() {
+    return {
+      head: head.quaternion.clone(),
+      body: body.quaternion.clone(),
+      position: body.position.clone(),
+      arms: Object.fromEntries(Object.entries(arms).map(([side, arm]) => [side, {
+        elbow: arm.elbow.clone(),
+        wrist: arm.wrist.clone(),
+        hand: arm.hand.quaternion.clone()
+      }]))
+    };
+  }
 
-    body.position.set(0, 0, 0);
-    body.rotation.set(0.1 * fall, 0.05 * shake, 0);
-    body.scale.y = 1 - 0.035 * bump;
-    head.rotation.set(-0.25 * fall, 0.35 * shake, -0.12 * side * fall + 0.15 * shake);
+  function poseTumble(side, time) {
+    const fall = smooth(0.16, 0.94, time) * (1 - smooth(1.98, 3.36, time));
+    const lean = smooth(0, 0.24, time) * (1 - smooth(0.24, 0.64, time));
+    const settle = smooth(0.82, 0.96, time) * (1 - smooth(0.96, 1.15, time));
+    const tuck = smooth(1.67, 2.35, time) * (1 - smooth(2.60, 3.30, time));
+    const shake = Math.sin((time - 1.02) * 19) * smooth(1.02, 1.16, time) * (1 - smooth(1.55, 1.73, time));
+    positionRig(side, fall, Math.PI / 2 * fall, 0.027 * settle, tuck);
+
+    body.position.set(-side * 0.12 * lean, -0.025 * settle, 0.07 * tuck);
+    body.rotation.set(0.08 * fall + 0.32 * tuck, 0.05 * shake, side * (0.26 * lean - 0.20 * tuck));
+    body.scale.y = 1;
+    head.rotation.set(-0.19 * fall - 0.17 * tuck, 0.26 * shake, side * (0.22 * lean - 0.10 * fall) + 0.13 * shake);
+
+    const carry = tumbleStart ? 1 - smooth(0, 0.26, time) : 0;
+    if (carry) {
+      head.quaternion.slerp(tumbleStart.head, carry);
+      body.quaternion.slerp(tumbleStart.body, carry);
+      body.position.lerp(tumbleStart.position, carry);
+    }
+    lookYaw = head.rotation.y;
+
+    for (const { side: legSide, leg } of legs) {
+      const outside = legSide !== side;
+      const step = smooth(0.08, 0.38, time) * (1 - smooth(0.44, 0.87, time));
+      leg.rotation.x = (outside ? -0.27 : 0.11) * step + (outside ? -0.34 : -0.51) * tuck;
+      leg.rotation.z = legSide * (0.074 + (outside ? 0.19 : 0.09) * step + 0.11 * tuck);
+    }
+
     eyeGroups.forEach(({ eye, gaze }) => {
-      eye.scale.y = 1 - 0.8 * bump - 0.30 * Math.abs(shake);
+      eye.scale.y = 1 - 0.8 * settle - 0.22 * Math.abs(shake);
       gaze.position.set(0, 0, 0);
     });
-    surprise.visible = time < 0.9;
+    surprise.visible = time > 0.12 && time < 0.86;
     mouth.visible = !surprise.visible;
 
     poseArm(0, 0);
     poseRestingArm(0);
-    const flail = smooth(0.1, 0.32, time) * (1 - smooth(0.42, 0.76, time));
-    const brace = smooth(1.4, 1.85, time) * (1 - smooth(2.5, 2.98, time));
+    const reach = smooth(0.14, 0.55, time) * (1 - smooth(0.65, 1.07, time));
+    const press = smooth(1.59, 2.02, time) * (1 - smooth(2.73, 3.28, time));
     for (const armSide of [-1, 1]) {
       const arm = arms[armSide];
-      arm.elbow.x += armSide * (0.17 * flail + 0.05 * brace);
-      arm.elbow.y += 0.17 * flail + 0.07 * brace;
-      arm.wrist.x += armSide * 0.31 * flail;
-      arm.wrist.y += 0.43 * flail + 0.24 * brace;
-      arm.wrist.z += 0.34 * brace;
+      const nearFloor = armSide !== side;
+      arm.elbow.x += armSide * (0.15 * reach + 0.06 * press);
+      arm.elbow.y += (nearFloor ? 0.07 : 0.22) * reach + 0.05 * press;
+      arm.wrist.x += armSide * (nearFloor ? 0.32 : 0.24) * reach;
+      arm.wrist.y += (nearFloor ? 0.21 : 0.45) * reach + (nearFloor ? 0.12 : 0.29) * press;
+      arm.wrist.z += 0.24 * reach + (nearFloor ? 0.42 : 0.25) * press;
+      const previous = tumbleStart?.arms[armSide];
+      if (previous && carry) {
+        arm.elbow.lerp(previous.elbow, carry);
+        arm.wrist.lerp(previous.wrist, carry);
+      }
       positionBentArm(arm, armSide);
       arm.hand.quaternion.setFromUnitVectors(up, axis);
+      if (previous && carry) arm.hand.quaternion.slerp(previous.hand, carry);
     }
   }
 
@@ -554,6 +595,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
   let gaze = null;
   let lookYaw = 0;
   let reaction;
+  let tumbleStart;
 
   function draw(now) {
     const still = motionPreference.matches;
@@ -568,6 +610,10 @@ function createAvatar(canvas, stage, T, motionPreference) {
     }
 
     positionRig(1, 0, 0, 0);
+    for (const { side, leg } of legs) {
+      leg.rotation.x = 0;
+      leg.rotation.z = side * 0.074;
+    }
     if (reactionTime >= (reaction?.kind === 'cheek' ? 2.05 : 1.82)) reaction = undefined;
     const cheek = reaction?.kind === 'cheek';
     const wave = reaction?.kind === 'wave';
@@ -683,6 +729,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
       return { x: (touchCenter.x + 1) / 2, y: (1 - touchCenter.y) / 2 };
     },
     react(kind, side, started) {
+      if (kind === 'tumble') tumbleStart = captureTumbleStart();
       reaction = { kind, side, started };
       waveStarted = started - 1820;
       nextWave = started + 7900;
@@ -690,6 +737,7 @@ function createAvatar(canvas, stage, T, motionPreference) {
     },
     clearReaction() {
       reaction = undefined;
+      tumbleStart = undefined;
       if (active && frame === undefined) frame = requestAnimationFrame(render);
     },
     look(x, y) { gaze = { x, y }; },
