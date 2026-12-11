@@ -765,10 +765,15 @@ img { display: block; max-width: 100%; }
 
 .avatar-reaction:empty { opacity: 0; }
 
+.avatar-stage[data-reaction="tumble"] .avatar-fallback {
+  transform: translateY(34%) rotate(90deg) scale(0.72);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .avatar-reaction:not(:empty) { animation: avatar-reaction-in 250ms cubic-bezier(.18, .75, .3, 1.3) both; }
   .avatar-stage[data-reaction="cheek"] .avatar-fallback { animation: avatar-fallback-recoil 380ms ease-out; }
   .avatar-stage[data-reaction="wave"] .avatar-fallback { animation: avatar-fallback-greet 430ms ease-out; }
+  .avatar-stage[data-reaction="tumble"] .avatar-fallback { animation: avatar-fallback-tumble 3250ms both; }
   @keyframes avatar-reaction-in {
     from { transform: translateY(0.45rem) scale(0.88); opacity: 0; }
     to { transform: translateY(0) scale(1); opacity: 1; }
@@ -779,6 +784,14 @@ img { display: block; max-width: 100%; }
   }
   @keyframes avatar-fallback-greet {
     42% { transform: translateY(-0.25rem); }
+  }
+  @keyframes avatar-fallback-tumble {
+    0%, 100% { transform: none; }
+    20%, 30%, 52% { transform: translateY(34%) rotate(90deg) scale(0.72); }
+    25% { transform: translateY(31%) rotate(87deg) scale(0.74); }
+    35%, 45% { transform: translateY(33%) rotate(93deg) scale(0.72); }
+    40% { transform: translateY(34%) rotate(87deg) scale(0.72); }
+    91% { transform: rotate(-4deg); }
   }
 }
 

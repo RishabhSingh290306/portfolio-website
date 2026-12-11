@@ -16,12 +16,15 @@
   let loadingViewer;
   let avatar;
   let pointer;
+  let currentReaction;
   let reactionTimer;
   let lastInteraction = -Infinity;
   let keyboardSide = 1;
+  let cheekTaps = [];
 
   function clearReaction() {
     clearTimeout(reactionTimer);
+    currentReaction = undefined;
     reactionLabel.textContent = '';
     delete stage.dataset.reaction;
     avatar?.clearReaction();
@@ -55,6 +58,7 @@
       document.head.append(library);
     }).then(() => {
       avatar = createAvatar(canvas, stage, PortfolioThree, reducedMotion);
+      if (currentReaction) avatar.react(...currentReaction);
       canvas.hidden = false;
       fallback.hidden = true;
       updateActivity();
@@ -65,6 +69,7 @@
 
   function setFlipped(next) {
     clearReaction();
+    cheekTaps = [];
     front.inert = true;
     back.inert = true;
     front.setAttribute('aria-hidden', 'true');
@@ -90,13 +95,26 @@
 
   function playReaction(kind, side) {
     const now = performance.now();
-    if (back.inert || now - lastInteraction < 200) return;
+    if (back.inert || stage.dataset.reaction === 'tumble') return;
+    if (kind === 'cheek') {
+      cheekTaps = cheekTaps.filter((time) => now - time <= 2600);
+      cheekTaps.push(now);
+      if (cheekTaps.length === 4) {
+        kind = 'tumble';
+        cheekTaps = [];
+      }
+    }
+    if (kind !== 'tumble' && now - lastInteraction < 200) return;
     lastInteraction = now;
+
     clearReaction();
+    currentReaction = [kind, side, now];
     stage.dataset.reaction = kind;
-    reactionLabel.textContent = kind === 'cheek' ? 'Whoa!' : 'Hey there!';
-    avatar?.react(kind, side, now);
-    reactionTimer = setTimeout(clearReaction, kind === 'cheek' ? 2050 : 1820);
+    const reactions = { cheek: ['Whoa!', 2050], wave: ['Hey there!', 1820], tumble: ['Oof!', 3250] };
+    const [message, duration] = reactions[kind];
+    reactionLabel.textContent = message;
+    avatar?.react(...currentReaction);
+    reactionTimer = setTimeout(clearReaction, duration);
   }
 
   interact.addEventListener('click', (event) => {
@@ -215,8 +233,10 @@ function createAvatar(canvas, stage, T, motionPreference) {
     return new T.LatheGeometry(profile.map(([radius, height]) => new T.Vector2(radius, height)), 36);
   }
 
+  const rig = new T.Group();
+  scene.add(rig);
   const lowerBody = new T.Group();
-  scene.add(lowerBody);
+  rig.add(lowerBody);
   const legShape = lathe([
     [0, -0.99], [0.105, -0.99], [0.119, -0.94], [0.132, -0.78], [0.147, -0.64],
     [0.141, -0.51], [0.163, -0.35], [0.19, -0.14], [0.195, 0.02], [0.167, 0.14], [0, 0.15]
@@ -256,13 +276,13 @@ function createAvatar(canvas, stage, T, motionPreference) {
     }
   }
 
-  for (const [width, depth, opacity] of [[0.66, 0.44, 0.13], [0.51, 0.32, 0.19]]) {
+  const groundShadows = [[0.66, 0.44, 0.13], [0.51, 0.32, 0.19]].map(([width, depth, opacity]) => {
     const shadow = new T.MeshBasicMaterial({ color: '#070604', transparent: true, opacity, depthWrite: false });
-    oval(scene, shadow, [0, -1.102, 0.13], [width, 0.009, depth]);
-  }
+    return { mesh: oval(scene, shadow, [0, -1.102, 0.13], [width, 0.009, depth]), width, depth };
+  });
 
   const body = new T.Group();
-  scene.add(body);
+  rig.add(body);
   const hoodieShape = lathe([
     [0, 0.03], [0.292, 0.03], [0.33, 0.071], [0.347, 0.17], [0.353, 0.32], [0.371, 0.51],
     [0.388, 0.668], [0.37, 0.752], [0.282, 0.83], [0.19, 0.883], [0, 0.893]
@@ -440,14 +460,22 @@ function createAvatar(canvas, stage, T, motionPreference) {
   const rubReach = new T.Vector3();
   const bend = new T.Vector3();
   const handTilt = hand.quaternion.clone();
-  const cheekPose = {
+  const arms = {
     [-1]: { shoulder: restingShoulder, elbow: restingElbow, wrist: restingWrist,
       upper: restingUpper, lower: restingLower, cuff: restingCuff, hand: restingHand },
     1: { shoulder, elbow, wrist, upper, lower, cuff, hand }
   };
 
+  function positionBentArm(arm, side) {
+    cuffStart.copy(arm.wrist).lerp(arm.elbow, 0.17);
+    positionSleeve(arm.upper, arm.shoulder, arm.elbow, side === 1 ? 0.131 : 0.142, 0.055);
+    positionSleeve(arm.lower, arm.elbow, cuffStart, 0.111, 0.045);
+    positionSleeve(arm.cuff, cuffStart, arm.wrist, 0.077, 0.011);
+    arm.hand.position.copy(arm.wrist);
+  }
+
   function poseCheek(side, amount, rub) {
-    const arm = cheekPose[side];
+    const arm = arms[side];
     rubWrist.set(side * (0.23 + 0.008 * rub), 0.071 + 0.022 * rub, 0.221);
     rubWrist.applyQuaternion(head.quaternion).add(head.position);
     rubReach.subVectors(rubWrist, arm.shoulder);
@@ -463,14 +491,59 @@ function createAvatar(canvas, stage, T, motionPreference) {
 
     arm.elbow.lerp(rubElbow, amount);
     arm.wrist.lerp(rubWrist, amount);
-    cuffStart.copy(arm.wrist).lerp(arm.elbow, 0.17);
-    positionSleeve(arm.upper, arm.shoulder, arm.elbow, side === 1 ? 0.131 : 0.142, 0.055);
-    positionSleeve(arm.lower, arm.elbow, cuffStart, 0.111, 0.045);
-    positionSleeve(arm.cuff, cuffStart, arm.wrist, 0.077, 0.011);
-    arm.hand.position.copy(arm.wrist);
+    positionBentArm(arm, side);
     direction.set(-side * 0.26, 1, -0.14).applyQuaternion(head.quaternion).normalize();
     handTilt.setFromUnitVectors(up, direction);
     arm.hand.quaternion.slerp(handTilt, amount);
+  }
+
+  function positionRig(side, fall, angle, bounce) {
+    rig.rotation.set(0, side * 0.73 * fall, side * angle, 'YXZ');
+    // Ease the model back across the studio floor so the full pose stays in frame.
+    rig.scale.setScalar(1 - fall * 0.13);
+    rig.position.set((0.24 + side * 0.24) * fall,
+      -1.102 + 1.102 * Math.cos(angle) + 0.34 * Math.sin(Math.abs(angle)) + 0.12 * fall + bounce, -0.68 * fall);
+
+    for (const { mesh, width, depth } of groundShadows) {
+      mesh.position.x = rig.position.x - side * fall * 0.18;
+      mesh.position.z = rig.position.z + 0.13;
+      mesh.scale.x = width + fall * 0.61;
+      mesh.scale.z = depth + fall * 0.45;
+    }
+  }
+
+  function poseTumble(side, time) {
+    const fall = smooth(0.12, 0.69, time) * (1 - smooth(1.75, 2.98, time));
+    const windup = smooth(0, 0.10, time) * (1 - smooth(0.10, 0.25, time));
+    const bump = smooth(0.68, 0.80, time) * (1 - smooth(0.80, 0.94, time));
+    const shake = Math.sin((time - 0.91) * 23) * smooth(0.91, 1.07, time) * (1 - smooth(1.46, 1.72, time));
+    positionRig(side, fall, Math.PI / 2 * fall - 0.12 * windup - 0.05 * bump, 0.12 * bump);
+
+    body.position.set(0, 0, 0);
+    body.rotation.set(0.1 * fall, 0.05 * shake, 0);
+    body.scale.y = 1 - 0.035 * bump;
+    head.rotation.set(-0.25 * fall, 0.35 * shake, -0.12 * side * fall + 0.15 * shake);
+    eyeGroups.forEach(({ eye, gaze }) => {
+      eye.scale.y = 1 - 0.8 * bump - 0.30 * Math.abs(shake);
+      gaze.position.set(0, 0, 0);
+    });
+    surprise.visible = time < 0.9;
+    mouth.visible = !surprise.visible;
+
+    poseArm(0, 0);
+    poseRestingArm(0);
+    const flail = smooth(0.1, 0.32, time) * (1 - smooth(0.42, 0.76, time));
+    const brace = smooth(1.4, 1.85, time) * (1 - smooth(2.5, 2.98, time));
+    for (const armSide of [-1, 1]) {
+      const arm = arms[armSide];
+      arm.elbow.x += armSide * (0.17 * flail + 0.05 * brace);
+      arm.elbow.y += 0.17 * flail + 0.07 * brace;
+      arm.wrist.x += armSide * 0.31 * flail;
+      arm.wrist.y += 0.43 * flail + 0.24 * brace;
+      arm.wrist.z += 0.34 * brace;
+      positionBentArm(arm, armSide);
+      arm.hand.quaternion.setFromUnitVectors(up, axis);
+    }
   }
 
   let active = false;
@@ -488,6 +561,13 @@ function createAvatar(canvas, stage, T, motionPreference) {
     const delta = Math.min((now - (lastRender ?? now - 16)) / 1000, 0.08);
     lastRender = now;
     const reactionTime = reaction ? (now - reaction.started) / 1000 : Infinity;
+    if (reaction?.kind === 'tumble') {
+      poseTumble(reaction.side, still ? 1.27 : reactionTime);
+      renderer.render(scene, camera);
+      return;
+    }
+
+    positionRig(1, 0, 0, 0);
     if (reactionTime >= (reaction?.kind === 'cheek' ? 2.05 : 1.82)) reaction = undefined;
     const cheek = reaction?.kind === 'cheek';
     const wave = reaction?.kind === 'wave';
@@ -587,12 +667,11 @@ function createAvatar(canvas, stage, T, motionPreference) {
 
   return {
     setActive(value) {
-      if (value && !active) {
+      if (value && !active && !reaction) {
         waveStarted = performance.now();
         nextWave = waveStarted + 7900;
       }
       active = value;
-      if (!value) reaction = undefined;
       if (value && frame === undefined) frame = requestAnimationFrame(render);
       if (!value && frame !== undefined) {
         cancelAnimationFrame(frame);
