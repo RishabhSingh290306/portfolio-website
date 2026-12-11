@@ -11,19 +11,15 @@ if (motion.matches && 'IntersectionObserver' in window) {
   }, { threshold: 0.15 });
 
   document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+}
 
-  const headingObserver = new IntersectionObserver((entries, observer) => {
+if ('IntersectionObserver' in window) {
+  const headingObserver = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      target.classList.remove('heading-flip-pending');
-      target.classList.add('heading-flip-visible');
-      observer.unobserve(target);
+      target.classList.toggle('heading-flip-visible', isIntersecting);
     }
   }, { threshold: 0.25 });
-  document.querySelectorAll('main :is(h1, h2, h3, h4)').forEach((heading) => {
-    heading.classList.add('heading-flip-pending');
-    headingObserver.observe(heading);
-  });
+  document.querySelectorAll('main :is(h1, h2, h3, h4)').forEach((heading) => headingObserver.observe(heading));
 }
 
 const header = document.querySelector('.site-header');

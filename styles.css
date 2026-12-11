@@ -1014,12 +1014,10 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .reveal.is-visible { animation: enter 720ms var(--ease-out) both; }
   .work-grid > .project:nth-child(2).is-visible { animation-delay: 90ms; }
 
-  .heading-flip-pending > .heading-flip-word { opacity: 0; }
-
   .heading-flip-visible > .heading-flip-word,
-  .video-dialog[open] #video-title {
-    transform-origin: center bottom;
-    animation: flip-heading 620ms cubic-bezier(.2,.72,.26,1) both;
+  .video-dialog[open]:not(.is-closing) #video-title {
+    transform-origin: center;
+    animation: flip-heading 4.5s infinite;
   }
 
   .heading-flip-visible > .heading-flip-word:nth-child(2) { animation-delay: 55ms; }
@@ -1027,16 +1025,11 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .heading-flip-visible > .heading-flip-word:nth-child(4) { animation-delay: 165ms; }
 
   @keyframes flip-heading {
-    from {
-      opacity: 0;
-      transform: perspective(36rem) translateY(0.28em) rotateX(-68deg);
-      filter: blur(3px);
+    0% {
+      transform: perspective(36rem) rotateX(0deg);
+      animation-timing-function: cubic-bezier(.38,.04,.24,1);
     }
-    to {
-      opacity: 1;
-      transform: perspective(36rem) translateY(0) rotateX(0);
-      filter: blur(0);
-    }
+    18%, 100% { transform: perspective(36rem) rotateX(360deg); }
   }
 
   @keyframes enter {
