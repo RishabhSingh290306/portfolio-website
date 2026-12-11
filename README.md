@@ -21,7 +21,7 @@ The contact section links to Gmail and Instagram. To update either, change its d
 ## Edit the interactive sections
 
 - Each vlog card lists hover preview times in seconds in `data-preview-times`. Keep its cover time last. The hover preview uses the card’s Cloudinary poster URL with a different time offset. The Behind the Cut notes are text inside each card.
-- The miniplayer’s timestamp tags come from `keyMoments` in `script.js`. Each entry lists the seconds for a clip’s `data-video-id`. Existing timestamp links still open the matching video.
+- The miniplayer plays or pauses when the video is selected. Use its slider to seek. Existing timestamp links still open the matching video.
 - Each color-grading study uses two exports of the same frame in `.grade-study` in `index.html`. Keep the exports aligned and at the same size so the divider compares the original and the final grade at the same point.
 - The editing timeline below the gallery uses pairs of tabs and panels. Keep each tab’s `aria-controls` value aligned with its panel ID when editing the stages.
 - The Contact photo card builds its full-body avatar in `contact-card.js` and loads the bundled Three.js renderer only when opened. Tap the face for a cheek rub or the hoodie for a wave. With the avatar focused, use Enter or Space for the cheek rub and W for a wave. Three.js 0.183.2 is included under its MIT license in `assets/three-LICENSE.txt`. Browsers without WebGL use a still of the same avatar.

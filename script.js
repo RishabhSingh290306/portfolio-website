@@ -11,6 +11,19 @@ if (motion.matches && 'IntersectionObserver' in window) {
   }, { threshold: 0.15 });
 
   document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+
+  const headingObserver = new IntersectionObserver((entries, observer) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.remove('heading-flip-pending');
+      target.classList.add('heading-flip-visible');
+      observer.unobserve(target);
+    }
+  }, { threshold: 0.25 });
+  document.querySelectorAll('main :is(h1, h2, h3, h4)').forEach((heading) => {
+    heading.classList.add('heading-flip-pending');
+    headingObserver.observe(heading);
+  });
 }
 
 const header = document.querySelector('.site-header');
@@ -115,25 +128,13 @@ workflow.hidden = false;
 
 const dialog = document.querySelector('.video-dialog');
 const video = dialog.querySelector('video');
-const videoStage = dialog.querySelector('.video-stage');
-const transport = dialog.querySelector('.video-transport');
-const scrubber = transport.querySelector('.video-scrubber');
-const moments = transport.querySelector('.video-moments');
-const playButton = transport.querySelector('.video-play');
-const timeDisplay = transport.querySelector('.video-time');
-const muteButton = transport.querySelector('.video-mute');
-const volume = transport.querySelector('.video-volume');
-const fullscreenButton = transport.querySelector('.video-fullscreen');
-const speed = dialog.querySelector('#video-speed');
+const scrubber = dialog.querySelector('.video-scrubber');
+const playButton = dialog.querySelector('.video-play');
 const title = dialog.querySelector('#video-title');
 const closeForm = dialog.querySelector('form');
 const error = dialog.querySelector('.video-error');
 const externalLink = error.querySelector('a');
 const videoLinks = [...document.querySelectorAll('[data-video-id]')];
-const keyMoments = new Map([
-  ['featured', [5, 55]],
-  ['vlog-01', [54, 77]]
-]);
 let opener;
 let pendingStart;
 let playerSession = 0;
@@ -151,38 +152,11 @@ if (typeof dialog.showModal === 'function') {
   }
 
   function updateTimeline() {
-    if (transport.hidden || !Number.isFinite(video.duration)) return;
+    if (scrubber.disabled) return;
     scrubber.value = String(video.currentTime);
     const elapsed = formatVideoTime(video.currentTime);
     const duration = formatVideoTime(video.duration);
     scrubber.setAttribute('aria-valuetext', `${elapsed} of ${duration}`);
-    timeDisplay.textContent = `${elapsed} / ${duration}`;
-  }
-
-  function setupTimeline() {
-    if (transport.hidden || !Number.isFinite(video.duration) || video.duration <= 0) return;
-    scrubber.max = String(video.duration);
-    const markers = [];
-    for (const timestamp of keyMoments.get(opener.dataset.videoId)) {
-      if (timestamp >= video.duration) continue;
-      const position = `${timestamp / video.duration * 100}%`;
-      const pin = document.createElement('span');
-      pin.className = 'video-moment-pin';
-      pin.setAttribute('aria-hidden', 'true');
-      pin.style.setProperty('--moment-position', position);
-      const button = document.createElement('button');
-      const label = formatVideoTime(timestamp);
-      button.type = 'button';
-      button.className = 'video-moment';
-      button.textContent = label;
-      button.setAttribute('aria-label', `Jump to ${label}`);
-      button.style.setProperty('--moment-position', position);
-      button.addEventListener('click', () => { video.currentTime = timestamp; });
-      markers.push(pin, button);
-    }
-    moments.replaceChildren(...markers);
-    transport.disabled = false;
-    updateTimeline();
   }
 
   scrubber.addEventListener('input', () => { video.currentTime = Number(scrubber.value); });
@@ -195,60 +169,20 @@ if (typeof dialog.showModal === 'function') {
   video.addEventListener('timeupdate', updateTimeline);
   video.addEventListener('seeking', updateTimeline);
 
-  function togglePlayback() {
-    if (transport.hidden || transport.disabled) return;
+  playButton.addEventListener('click', () => {
     if (video.paused) video.play().catch(() => {});
     else video.pause();
+  });
+
+  function updatePlayButton() {
+    const playing = !video.paused && !video.ended;
+    playButton.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+    playButton.classList.toggle('is-playing', playing);
   }
 
-  playButton.addEventListener('click', togglePlayback);
-  video.addEventListener('click', togglePlayback);
-  for (const event of ['play', 'pause', 'ended']) {
-    video.addEventListener(event, () => { playButton.textContent = video.paused || video.ended ? 'Play' : 'Pause'; });
+  for (const event of ['play', 'pause', 'ended', 'emptied']) {
+    video.addEventListener(event, updatePlayButton);
   }
-
-  muteButton.addEventListener('click', () => {
-    if (!video.volume) {
-      video.volume = 1;
-      video.muted = false;
-    } else {
-      video.muted = !video.muted;
-    }
-  });
-  volume.addEventListener('input', () => {
-    video.volume = Number(volume.value);
-    video.muted = false;
-  });
-  video.addEventListener('volumechange', () => {
-    const silent = video.muted || !video.volume;
-    volume.value = silent ? '0' : String(video.volume);
-    muteButton.textContent = silent ? 'Unmute' : 'Mute';
-  });
-
-  fullscreenButton.addEventListener('click', () => {
-    if (document.fullscreenElement === videoStage) document.exitFullscreen().catch(() => {});
-    else if (document.fullscreenEnabled) videoStage.requestFullscreen().catch(() => {});
-    else if (video.webkitSupportsFullscreen) video.webkitEnterFullscreen();
-  });
-  document.addEventListener('fullscreenchange', () => {
-    const label = document.fullscreenElement === videoStage ? 'Exit full screen' : 'Enter full screen';
-    fullscreenButton.setAttribute('aria-label', label);
-    fullscreenButton.title = label;
-  });
-
-  speed.addEventListener('change', () => {
-    const rate = Number(speed.value);
-    video.defaultPlaybackRate = rate;
-    video.playbackRate = rate;
-  });
-
-  video.addEventListener('ratechange', () => {
-    const rate = video.playbackRate;
-    if (dialog.open && [...speed.options].some((option) => Number(option.value) === rate)) {
-      speed.value = String(rate);
-      if (video.defaultPlaybackRate !== rate) video.defaultPlaybackRate = rate;
-    }
-  });
 
   function openPlayer(link, startTime = null) {
     const session = ++playerSession;
@@ -258,17 +192,14 @@ if (typeof dialog.showModal === 'function') {
     title.textContent = link.dataset.title;
     externalLink.href = link.href;
     error.hidden = true;
-    speed.disabled = false;
-    transport.hidden = !keyMoments.has(link.dataset.videoId);
-    transport.disabled = true;
+    playButton.disabled = false;
+    scrubber.disabled = true;
     scrubber.max = '0';
     scrubber.value = '0';
-    timeDisplay.textContent = '0:00 / 0:00';
-    moments.replaceChildren();
+    scrubber.removeAttribute('aria-valuetext');
     dialog.classList.remove('is-closing');
     dialog.classList.toggle('is-opening', animateOpening);
     dialog.classList.toggle('is-portrait', link.dataset.format === 'portrait');
-    video.controls = transport.hidden && !animateOpening;
     video.poster = link.dataset.poster;
     video.src = link.href;
     video.load();
@@ -278,7 +209,6 @@ if (typeof dialog.showModal === 'function') {
     function beginPlayback() {
       if (session !== playerSession || !dialog.open) return;
       dialog.classList.remove('is-opening');
-      video.controls = transport.hidden;
       if (!video.error && video.paused) video.play().catch(() => {
         // The play control remains available if the browser blocks autoplay.
       });
@@ -305,15 +235,18 @@ if (typeof dialog.showModal === 'function') {
       video.currentTime = Math.min(pendingStart, lastFrame);
       pendingStart = null;
     }
-    setupTimeline();
-    fullscreenButton.hidden = !document.fullscreenEnabled && !video.webkitSupportsFullscreen;
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      scrubber.max = String(video.duration);
+      scrubber.disabled = false;
+      updateTimeline();
+    }
   });
 
   video.addEventListener('error', () => {
     if (dialog.open) {
       error.hidden = false;
-      speed.disabled = true;
-      transport.disabled = true;
+      playButton.disabled = true;
+      scrubber.disabled = true;
     }
   });
 
@@ -331,7 +264,6 @@ if (typeof dialog.showModal === 'function') {
     if (!dialog.open || dialog.classList.contains('is-closing')) return;
     const session = ++playerSession;
     video.pause();
-    if (document.fullscreenElement === videoStage) document.exitFullscreen().catch(() => {});
     if (!motion.matches) {
       dialog.close();
       return;
