@@ -28,7 +28,39 @@ const navigation = [...header.querySelectorAll('.main-nav a')].map((link) => ({
   section: document.getElementById(link.hash.slice(1))
 }));
 const progress = header.querySelector('.page-progress');
+const heroSequence = document.querySelector('.hero-sequence');
+const hero = heroSequence.querySelector('.hero');
+const scrollFrames = [...document.querySelectorAll('.work-grid > .project, .grade-gallery > .grade-study')];
+const pinnedHero = window.matchMedia('(min-width: 53rem) and (min-height: 44rem)');
 let navigationFrame;
+
+heroSequence.classList.add('has-scroll-scenes');
+
+function clampProgress(value) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function updateScrollScenes(headerHeight) {
+  if (!motion.matches) return;
+  const viewport = window.innerHeight;
+  const heroTop = heroSequence.getBoundingClientRect().top;
+  const distance = pinnedHero.matches ? heroSequence.offsetHeight - hero.offsetHeight : hero.offsetHeight;
+  const amount = clampProgress((headerHeight - heroTop) / Math.max(1, distance));
+  const expand = clampProgress((amount - 0.08) / 0.63);
+  const reframe = clampProgress((amount - 0.40) / 0.60);
+  const copy = clampProgress((amount - 0.17) / 0.48);
+  const frames = scrollFrames.map((frame) => clampProgress((viewport - frame.getBoundingClientRect().top) / (viewport * 0.38)));
+
+  heroSequence.style.setProperty('--reel-zoom', 1.13 - amount * 0.13);
+  heroSequence.style.setProperty('--reel-open', expand);
+  heroSequence.style.setProperty('--reel-inset', reframe);
+  heroSequence.style.setProperty('--reel-copy', copy);
+  heroSequence.classList.toggle('is-reframed', copy > 0.98);
+
+  scrollFrames.forEach((frame, index) => {
+    frame.style.setProperty('--frame-entry', 1 - frames[index] ** 0.75);
+  });
+}
 
 function updateNavigation() {
   navigationFrame = undefined;
@@ -46,6 +78,7 @@ function updateNavigation() {
     if (item === active) item.link.setAttribute('aria-current', 'location');
     else item.link.removeAttribute('aria-current');
   });
+  updateScrollScenes(headerHeight);
 }
 
 function scheduleNavigation() {
@@ -54,6 +87,7 @@ function scheduleNavigation() {
 
 window.addEventListener('scroll', scheduleNavigation, { passive: true });
 window.addEventListener('resize', scheduleNavigation);
+motion.addEventListener('change', scheduleNavigation);
 if ('ResizeObserver' in window) {
   const navigationResize = new ResizeObserver(scheduleNavigation);
   navigationResize.observe(header);

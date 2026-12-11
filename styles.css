@@ -1059,6 +1059,74 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .contact-card { justify-self: start; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .hero-sequence .hero-image { transform: scale(var(--reel-zoom, 1)); transform-origin: 67% 48%; }
+
+  .work-grid .project-media {
+    translate: 0 calc(2.4rem * var(--frame-entry, 0));
+    clip-path: inset(0 calc(13% * var(--frame-entry, 0)) 0 0);
+  }
+
+  .work-grid .project:nth-child(even) .project-media {
+    clip-path: inset(0 0 0 calc(13% * var(--frame-entry, 0)));
+  }
+
+  .grade-gallery .grade-frame {
+    translate: 0 calc(1.5rem * var(--frame-entry, 0));
+    clip-path: inset(calc(18% * var(--frame-entry, 0)) 0);
+  }
+
+  .work-grid .project .project-media:focus-within,
+  .grade-gallery .grade-frame:focus-within {
+    clip-path: none;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 53rem) and (min-height: 44rem) {
+  .hero-sequence.has-scroll-scenes {
+    --hero-travel: clamp(19rem, 61svh, 39rem);
+    min-height: calc(100svh - var(--header-height, 4.75rem) + var(--hero-travel));
+  }
+
+  .hero-sequence.has-scroll-scenes .hero {
+    position: sticky;
+    top: var(--header-height, 4.75rem);
+    min-height: calc(100svh - var(--header-height, 4.75rem));
+  }
+
+  .hero-sequence.has-scroll-scenes .hero-media {
+    clip-path: inset(
+      calc(7% * var(--reel-inset, 0))
+      calc(10% * var(--reel-inset, 0))
+      calc(12% * var(--reel-inset, 0))
+      round calc(0.8rem * var(--reel-inset, 0))
+    );
+  }
+
+  .hero-sequence.has-scroll-scenes .hero-image { width: 100%; mask-image: none; }
+  .hero-sequence.has-scroll-scenes .hero-shade { opacity: calc(1 - 0.93 * var(--reel-open, 0)); }
+
+  .hero-sequence.has-scroll-scenes .hero-copy {
+    translate: calc(-3rem * var(--reel-copy, 0)) calc(-0.9rem * var(--reel-copy, 0));
+    opacity: calc(1 - var(--reel-copy, 0));
+    animation: none;
+  }
+
+  .hero-sequence.has-scroll-scenes.is-reframed .hero-copy:not(:focus-within) > * { pointer-events: none; }
+
+  .hero-sequence.has-scroll-scenes .hero-media .project-play {
+    right: calc(var(--gutter) + (50% - var(--gutter) - 1.5rem) * var(--reel-open, 0));
+    bottom: calc(5.5rem + (50% - 7rem) * var(--reel-open, 0));
+  }
+
+  .hero-sequence.has-scroll-scenes .hero:has(.hero-copy :focus-visible) {
+    --reel-open: 0;
+    --reel-inset: 0;
+    --reel-copy: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
