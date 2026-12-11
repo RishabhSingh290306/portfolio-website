@@ -94,43 +94,43 @@
       <div class="shell grading-showcase reveal">
         <div class="section-heading">
           <h2 class="display" id="grading-title">Color grading<span>.</span></h2>
-          <p class="work-intro">See how I use contrast and color to change the mood of a shot. Drag the divider to compare the original and the final grade.</p>
+          <p class="work-intro">See how I use contrast and color to change the mood of a shot. Drag each divider to compare the original and the final grade.</p>
         </div>
-        <div class="grade-choices" role="group" aria-label="Choose a color grading study" hidden>
-          <button type="button" aria-controls="grade-street" aria-pressed="true">Street scene</button>
-          <button type="button" aria-controls="grade-campus" aria-pressed="false">Campus exterior</button>
-          <button type="button" aria-controls="grade-market" aria-pressed="false">Market portrait</button>
+        <div class="grade-gallery">
+          <figure class="grade-study" id="grade-street">
+            <div class="grade-frame">
+              <img src="assets/grade-street-after.webp" width="1920" height="1080" alt="Color-graded photo of a green vintage car on a city street" loading="lazy">
+              <img class="grade-original" src="assets/grade-street-before.webp" width="1920" height="1080" alt="Original photo of a green vintage car on a city street" loading="lazy">
+              <span class="grade-label grade-label-before" aria-hidden="true">Before</span>
+              <span class="grade-label grade-label-after" aria-hidden="true">Graded</span>
+              <input class="grade-slider" type="range" min="0" max="100" value="50" aria-label="Compare the original and color grade for street scene" hidden>
+              <span class="grade-divider" aria-hidden="true"><span>‹ ›</span></span>
+            </div>
+            <figcaption>Street scene</figcaption>
+          </figure>
+          <figure class="grade-study" id="grade-campus">
+            <div class="grade-frame">
+              <img src="assets/grade-campus-after.webp" width="1920" height="1080" alt="Color-graded photo of the Manipal Institute of Technology building under a cloudy sky" loading="lazy">
+              <img class="grade-original" src="assets/grade-campus-before.webp" width="1920" height="1080" alt="Original photo of the Manipal Institute of Technology building under a cloudy sky" loading="lazy">
+              <span class="grade-label grade-label-before" aria-hidden="true">Before</span>
+              <span class="grade-label grade-label-after" aria-hidden="true">Graded</span>
+              <input class="grade-slider" type="range" min="0" max="100" value="50" aria-label="Compare the original and color grade for campus exterior" hidden>
+              <span class="grade-divider" aria-hidden="true"><span>‹ ›</span></span>
+            </div>
+            <figcaption>Campus exterior</figcaption>
+          </figure>
+          <figure class="grade-study grade-study-portrait" id="grade-market">
+            <div class="grade-frame">
+              <img src="assets/grade-market-after.webp" width="720" height="1080" alt="Color-graded photo of a person in a red shirt browsing a market stall" loading="lazy">
+              <img class="grade-original" src="assets/grade-market-before.webp" width="720" height="1080" alt="Original photo of a person in a red shirt browsing a market stall" loading="lazy">
+              <span class="grade-label grade-label-before" aria-hidden="true">Before</span>
+              <span class="grade-label grade-label-after" aria-hidden="true">Graded</span>
+              <input class="grade-slider" type="range" min="0" max="100" value="50" aria-label="Compare the original and color grade for market portrait" hidden>
+              <span class="grade-divider" aria-hidden="true"><span>‹ ›</span></span>
+            </div>
+            <figcaption>Market portrait</figcaption>
+          </figure>
         </div>
-        <figure class="grade-study" id="grade-street">
-          <div class="grade-frame">
-            <img src="assets/grade-street-after.webp" width="1920" height="1080" alt="Color-graded photo of a green vintage car on a city street" loading="lazy">
-            <img class="grade-original" src="assets/grade-street-before.webp" width="1920" height="1080" alt="Original photo of a green vintage car on a city street" loading="lazy">
-            <span class="grade-label grade-label-before" aria-hidden="true">Before</span>
-            <span class="grade-label grade-label-after" aria-hidden="true">Color graded</span>
-            <input class="grade-slider" type="range" min="0" max="100" value="50" aria-label="Compare the original and color grade for street scene" hidden>
-            <span class="grade-divider" aria-hidden="true"><span>‹ ›</span></span>
-          </div>
-        </figure>
-        <figure class="grade-study" id="grade-campus">
-          <div class="grade-frame">
-            <img src="assets/grade-campus-after.webp" width="1920" height="1080" alt="Color-graded photo of the Manipal Institute of Technology building under a cloudy sky" loading="lazy">
-            <img class="grade-original" src="assets/grade-campus-before.webp" width="1920" height="1080" alt="Original photo of the Manipal Institute of Technology building under a cloudy sky" loading="lazy">
-            <span class="grade-label grade-label-before" aria-hidden="true">Before</span>
-            <span class="grade-label grade-label-after" aria-hidden="true">Color graded</span>
-            <input class="grade-slider" type="range" min="0" max="100" value="50" aria-label="Compare the original and color grade for campus exterior" hidden>
-            <span class="grade-divider" aria-hidden="true"><span>‹ ›</span></span>
-          </div>
-        </figure>
-        <figure class="grade-study grade-study-portrait" id="grade-market">
-          <div class="grade-frame">
-            <img src="assets/grade-market-after.webp" width="720" height="1080" alt="Color-graded photo of a person in a red shirt browsing a market stall" loading="lazy">
-            <img class="grade-original" src="assets/grade-market-before.webp" width="720" height="1080" alt="Original photo of a person in a red shirt browsing a market stall" loading="lazy">
-            <span class="grade-label grade-label-before" aria-hidden="true">Before</span>
-            <span class="grade-label grade-label-after" aria-hidden="true">Color graded</span>
-            <input class="grade-slider" type="range" min="0" max="100" value="50" aria-label="Compare the original and color grade for market portrait" hidden>
-            <span class="grade-divider" aria-hidden="true"><span>‹ ›</span></span>
-          </div>
-        </figure>
       </div>
       <div class="shell workflow reveal">
         <h3 class="display" id="workflow-title">From footage to finish<span>.</span></h3>

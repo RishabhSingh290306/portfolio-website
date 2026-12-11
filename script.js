@@ -52,21 +52,6 @@ if ('ResizeObserver' in window) {
 }
 updateNavigation();
 
-const gradeChoices = document.querySelector('.grade-choices');
-const gradeButtons = [...gradeChoices.querySelectorAll('button')];
-
-function selectGradeStudy(selected) {
-  gradeButtons.forEach((button) => {
-    const active = button === selected;
-    button.setAttribute('aria-pressed', String(active));
-    document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
-  });
-}
-
-gradeButtons.forEach((button) => button.addEventListener('click', () => selectGradeStudy(button)));
-selectGradeStudy(gradeButtons[0]);
-gradeChoices.hidden = false;
-
 document.querySelectorAll('.grade-slider').forEach((slider) => {
   const frame = slider.closest('.grade-frame');
   const updateSplit = () => {

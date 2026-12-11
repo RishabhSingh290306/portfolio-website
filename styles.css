@@ -430,32 +430,27 @@ img { display: block; max-width: 100%; }
 .cut-notes p { padding-bottom: 1rem; max-width: 35rem; color: var(--muted); }
 
 .color-grading { border-top: 1px solid var(--line); background: var(--surface); }
-.grading-showcase { max-width: 70rem; }
+.grading-showcase { max-width: 84rem; }
 
-.grade-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.9rem;
+.grade-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 8fr) minmax(0, 3fr);
+  gap: clamp(0.75rem, 1.5vw, 1.5rem);
 }
 
-.grade-choices[hidden], .grade-study[hidden], .grade-slider[hidden] { display: none; }
-
-.grade-choices button {
-  min-height: 2.75rem;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid var(--line);
-  background: var(--page-bg);
-  color: var(--muted);
-  font-size: 0.78rem;
+.grade-study figcaption {
+  margin-top: 0.6rem;
+  color: var(--page-text);
+  font-size: 0.85rem;
   font-weight: 600;
-  cursor: pointer;
 }
 
-.grade-choices button:is(:hover, [aria-pressed="true"]) { border-color: var(--accent); color: var(--accent); }
-.grade-choices button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--accent); }
-.grade-study + .grade-study { margin-top: 1.25rem; }
-.grade-choices:not([hidden]) ~ .grade-study { margin-top: 0; }
+.grade-slider[hidden] { display: none; }
+
+@media (max-width: 52rem) {
+  .grade-gallery { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .grade-study-portrait { width: min(100%, 22rem); }
+}
 
 .grade-frame {
   --split: 50%;
@@ -463,9 +458,8 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
   background: var(--ink);
   isolation: isolate;
+  container-type: inline-size;
 }
-
-.grade-study-portrait .grade-frame { width: min(100%, 22rem); margin-inline: auto; }
 
 .grade-frame > img { width: 100%; height: auto; }
 .grade-frame .grade-original {
@@ -477,17 +471,17 @@ img { display: block; max-width: 100%; }
 
 .grade-label {
   position: absolute;
-  top: clamp(0.45rem, 1.8vw, 1rem);
-  padding: 0.32rem 0.55rem;
+  top: clamp(0.4rem, 3cqi, 0.8rem);
+  padding: 0.26rem 0.38rem;
   background: #151412e8;
   color: var(--paper);
-  font-size: clamp(0.63rem, 1.4vw, 0.75rem);
+  font-size: clamp(0.59rem, 5cqi, 0.75rem);
   font-weight: 600;
   pointer-events: none;
 }
 
-.grade-label-before { left: clamp(0.45rem, 1.8vw, 1rem); }
-.grade-label-after { right: clamp(0.45rem, 1.8vw, 1rem); }
+.grade-label-before { left: clamp(0.4rem, 3cqi, 0.8rem); }
+.grade-label-after { right: clamp(0.4rem, 3cqi, 0.8rem); }
 
 .grade-slider {
   position: absolute;
@@ -957,7 +951,7 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .site-footer > a:last-child span { display: inline-block; }
   :is(a, button):focus-visible .arrow-diagonal { translate: 2px -2px; }
   :is(.hero-media, .project-media):focus-visible .project-play { scale: 1.08; }
-  :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return, .workflow-timeline button, .grade-choices button):active {
+  :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return, .workflow-timeline button):active {
     translate: 0 1px;
     scale: 0.96;
   }
@@ -980,7 +974,7 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return, .grade-choices button):hover:not(:active) {
+    :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return):hover:not(:active) {
       translate: 0 -2px;
     }
 
