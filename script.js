@@ -52,109 +52,47 @@ if ('ResizeObserver' in window) {
 }
 updateNavigation();
 
-function initVerticalCarousel(carousel) {
-  const track = carousel.querySelector('.vertical-track');
-  const cards = [...track.children];
-  if (cards.length < 2) return;
-  const controls = carousel.querySelector('.vertical-controls');
-  const previous = controls.querySelector('.vertical-previous');
-  const next = controls.querySelector('.vertical-next');
-  const position = controls.querySelector('.vertical-progress span');
-  let drag;
-  let suppressClick = false;
+const gradeChoices = document.querySelector('.grade-choices');
+const gradeButtons = [...gradeChoices.querySelectorAll('button')];
 
-  const end = () => Math.max(0, track.scrollWidth - track.clientWidth);
-  const stops = () => cards.map((card) => Math.min(end(), card.offsetLeft - cards[0].offsetLeft));
-
-  function updateControls() {
-    const max = end();
-    const progress = max > 0 ? Math.max(0, Math.min(1, track.scrollLeft / max)) : 0;
-    controls.hidden = max < 2;
-    previous.disabled = track.scrollLeft < 2;
-    next.disabled = track.scrollLeft >= max - 2;
-    position.style.transform = `scaleX(${progress})`;
-  }
-
-  function goTo(left) {
-    track.scrollTo({ left, behavior: motion.matches ? 'smooth' : 'auto' });
-  }
-
-  function move(direction) {
-    const left = track.scrollLeft;
-    const target = direction < 0
-      ? stops().findLast((stop) => stop < left - 2) ?? 0
-      : stops().find((stop) => stop > left + 2) ?? end();
-    goTo(target);
-  }
-
-  previous.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  track.addEventListener('scroll', updateControls, { passive: true });
-  track.addEventListener('keydown', (event) => {
-    if (event.target !== track) return;
-    switch (event.key) {
-      case 'ArrowLeft': move(-1); break;
-      case 'ArrowRight': move(1); break;
-      case 'Home': goTo(0); break;
-      case 'End': goTo(end()); break;
-      default: return;
-    }
-    event.preventDefault();
+function selectGradeStudy(selected) {
+  gradeButtons.forEach((button) => {
+    const active = button === selected;
+    button.setAttribute('aria-pressed', String(active));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
   });
-
-  track.addEventListener('dragstart', (event) => event.preventDefault());
-  track.addEventListener('pointerdown', (event) => {
-    suppressClick = false;
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    drag = { id: event.pointerId, origin: event.clientX, start: track.scrollLeft, active: false };
-  });
-  track.addEventListener('pointermove', (event) => {
-    if (!drag || event.pointerId !== drag.id) return;
-    const distance = event.clientX - drag.origin;
-    if (!drag.active) {
-      if (Math.abs(distance) < 7) return;
-      drag.active = true;
-      track.classList.add('is-dragging');
-      track.setPointerCapture(event.pointerId);
-    }
-    track.scrollLeft = drag.start - distance;
-  });
-
-  function finishDrag(event) {
-    if (!drag || event.pointerId !== drag.id) return;
-    const dragged = drag.active;
-    drag = undefined;
-    if (!dragged) return;
-    const left = track.scrollLeft;
-    const closest = stops().reduce((best, stop) => Math.abs(stop - left) < Math.abs(best - left) ? stop : best);
-    track.classList.remove('is-dragging');
-    suppressClick = event.type === 'pointerup';
-    goTo(closest);
-  }
-
-  track.addEventListener('pointerup', finishDrag);
-  track.addEventListener('pointercancel', finishDrag);
-  track.addEventListener('lostpointercapture', finishDrag);
-  track.addEventListener('pointerleave', () => {
-    if (!drag?.active) drag = undefined;
-  });
-  track.addEventListener('click', (event) => {
-    if (!suppressClick || event.detail === 0) return;
-    event.preventDefault();
-    event.stopPropagation();
-    suppressClick = false;
-  }, { capture: true });
-
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(updateControls);
-    observer.observe(track);
-  } else {
-    window.addEventListener('resize', updateControls);
-  }
-  updateControls();
 }
 
-initVerticalCarousel(document.querySelector('.vertical-carousel'));
+gradeButtons.forEach((button) => button.addEventListener('click', () => selectGradeStudy(button)));
+selectGradeStudy(gradeButtons[0]);
+gradeChoices.hidden = false;
+
+document.querySelectorAll('.grade-slider').forEach((slider) => {
+  const frame = slider.closest('.grade-frame');
+  const updateSplit = () => {
+    const before = slider.valueAsNumber;
+    frame.style.setProperty('--split', `${before}%`);
+    slider.setAttribute('aria-valuetext', `${before}% original, ${100 - before}% color graded`);
+  };
+  const moveDivider = (event) => {
+    const { left, width } = frame.getBoundingClientRect();
+    slider.valueAsNumber = Math.round((event.clientX - left) / width * 100);
+    updateSplit();
+  };
+  slider.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    slider.focus({ preventScroll: true });
+    slider.setPointerCapture(event.pointerId);
+    moveDivider(event);
+  });
+  slider.addEventListener('pointermove', (event) => {
+    if (slider.hasPointerCapture(event.pointerId)) moveDivider(event);
+  });
+  slider.addEventListener('input', updateSplit);
+  updateSplit();
+  slider.hidden = false;
+});
 
 const workflow = document.querySelector('.workflow-timeline');
 const tabs = [...workflow.querySelectorAll('[role="tab"]')];

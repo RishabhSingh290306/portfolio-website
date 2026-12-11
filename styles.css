@@ -429,76 +429,109 @@ img { display: block; max-width: 100%; }
 :is(.cut-notes, .project-brief)[open] summary > span::after { transform: scaleY(0); }
 .cut-notes p { padding-bottom: 1rem; max-width: 35rem; color: var(--muted); }
 
-.about { border-top: 1px solid var(--line); background: var(--surface); }
+.color-grading { border-top: 1px solid var(--line); background: var(--surface); }
+.grading-showcase { max-width: 70rem; }
 
-.vertical-carousel { max-width: 70rem; }
-.vertical-carousel .section-heading { margin-bottom: clamp(1.15rem, 3vw, 2rem); }
-
-.vertical-track {
-  --carousel-gap: clamp(0.85rem, 1.4vw, 1.25rem);
-  position: relative;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * var(--carousel-gap)) / 3.25);
-  gap: var(--carousel-gap);
-  margin: 0;
-  padding: 0 0 0.75rem;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-snap-type: inline mandatory;
-  scrollbar-width: none;
-  list-style: none;
+.grade-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
 }
 
-.vertical-track::-webkit-scrollbar { display: none; }
-.vertical-track:focus-visible { outline-offset: -2px; }
-.vertical-track > li { min-width: 0; scroll-snap-align: start; }
-.vertical-track.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
-.vertical-cover { display: block; overflow: hidden; aspect-ratio: 9 / 16; background: var(--page-bg); }
-.vertical-cover img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
-.vertical-track figcaption { padding-top: 0.55rem; font: 700 clamp(1.5rem, 2.6vw, 2.1rem) / 1 var(--display); text-transform: uppercase; }
+.grade-choices[hidden], .grade-study[hidden], .grade-slider[hidden] { display: none; }
 
-.vertical-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.75rem 2.75rem;
-  align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.65rem;
-}
-
-.vertical-controls[hidden] { display: none; }
-.vertical-progress { height: 2px; margin-right: 0.45rem; background: var(--line); }
-.vertical-progress > span { display: block; height: 100%; transform: scaleX(0); transform-origin: left; background: var(--accent); }
-
-.vertical-controls button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
+.grade-choices button {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem;
   border: 1px solid var(--line);
   background: var(--page-bg);
-  color: var(--page-text);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.vertical-controls button:disabled { opacity: 0.48; cursor: default; }
-.vertical-controls button:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
-.vertical-controls button > span { position: relative; width: 0.75rem; height: 1px; background: currentColor; }
-.vertical-controls button > span::after {
-  position: absolute;
-  top: -0.2rem;
-  right: 0;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-block-start: 1px solid currentColor;
-  border-inline-end: 1px solid currentColor;
-  content: "";
-  transform: rotate(45deg);
+.grade-choices button:is(:hover, [aria-pressed="true"]) { border-color: var(--accent); color: var(--accent); }
+.grade-choices button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--accent); }
+.grade-study + .grade-study { margin-top: 1.25rem; }
+.grade-choices:not([hidden]) ~ .grade-study { margin-top: 0; }
+
+.grade-frame {
+  --split: 50%;
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  isolation: isolate;
 }
 
-.vertical-previous > span { rotate: 180deg; }
+.grade-study-portrait .grade-frame { width: min(100%, 22rem); margin-inline: auto; }
+
+.grade-frame > img { width: 100%; height: auto; }
+.grade-frame .grade-original {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.grade-label {
+  position: absolute;
+  top: clamp(0.45rem, 1.8vw, 1rem);
+  padding: 0.32rem 0.55rem;
+  background: #151412e8;
+  color: var(--paper);
+  font-size: clamp(0.63rem, 1.4vw, 0.75rem);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.grade-label-before { left: clamp(0.45rem, 1.8vw, 1rem); }
+.grade-label-after { right: clamp(0.45rem, 1.8vw, 1rem); }
+
+.grade-slider {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.grade-divider {
+  position: absolute;
+  inset: 0 auto 0 var(--split);
+  width: 2px;
+  translate: -50%;
+  background: var(--paper);
+  box-shadow: 0 0 5px #000a;
+  pointer-events: none;
+}
+
+.grade-divider > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  translate: -50% -50%;
+  border: 1px solid #15141250;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.grade-slider:focus-visible + .grade-divider > span { outline: 3px solid var(--accent-on-dark); outline-offset: 3px; }
+.grade-slider:active + .grade-divider > span { background: white; }
 
 .workflow {
   margin-top: clamp(3rem, 7vw, 6rem);
@@ -924,7 +957,7 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .site-footer > a:last-child span { display: inline-block; }
   :is(a, button):focus-visible .arrow-diagonal { translate: 2px -2px; }
   :is(.hero-media, .project-media):focus-visible .project-play { scale: 1.08; }
-  :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return, .workflow-timeline button, .vertical-controls button:not(:disabled)):active {
+  :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return, .workflow-timeline button, .grade-choices button):active {
     translate: 0 1px;
     scale: 0.96;
   }
@@ -947,7 +980,7 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   }
 
   @media (hover: hover) and (pointer: fine) {
-    :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return, .vertical-controls button:not(:disabled)):hover:not(:active) {
+    :is(.theme-toggle, .reel-button, .contact-avatar, .brief-submit, .close-video, .contact-card-return, .grade-choices button):hover:not(:active) {
       translate: 0 -2px;
     }
 
@@ -958,7 +991,6 @@ body:has(.video-dialog[open]) { overflow: hidden; }
     .scroll-link:hover span { translate: 0 3px; }
     .site-footer > a:last-child:hover span { translate: 0 -3px; }
     .contact-card-flip:hover > span { translate: 0 -3px; border-color: var(--accent-on-dark); }
-    .vertical-track:not(.is-dragging) { cursor: grab; }
   }
 
   @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
@@ -1036,7 +1068,6 @@ body:has(.video-dialog[open]) { overflow: hidden; }
     background: linear-gradient(0deg, var(--hero-bg), transparent 24%),
       linear-gradient(180deg, color-mix(in srgb, var(--hero-bg) 94%, transparent), color-mix(in srgb, var(--hero-bg) 82%, transparent) 65%, transparent 92%);
   }
-  .vertical-track { grid-auto-columns: calc((100% - var(--carousel-gap)) / 2.2); }
 }
 
 @media (max-width: 39rem) {
@@ -1049,7 +1080,6 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .hero-title { font-size: clamp(6.6rem, 23vw, 8.7rem); }
   .work-grid, .contact-content, .workflow-panel { grid-template-columns: 1fr; }
   .work-grid { gap: 2.1rem; }
-  .vertical-track { grid-auto-columns: 76%; }
   .contact-card { justify-self: start; }
 }
 
