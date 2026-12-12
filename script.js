@@ -135,9 +135,7 @@ let opener;
 let pendingStart;
 let playerSession = 0;
 
-function initVerticalPreview() {
-  if (!('IntersectionObserver' in window)) return () => {};
-  const cover = document.querySelector('.vertical-cover');
+function initVerticalPreview(cover) {
   const preview = cover.querySelector('video');
   const threshold = 0.35;
   let inView = false;
@@ -148,7 +146,7 @@ function initVerticalPreview() {
       return;
     }
     if (preview.error || preview.ended || !preview.paused) return;
-    if (!preview.hasAttribute('src')) preview.src = cover.href;
+    if (!preview.hasAttribute('src')) preview.src = preview.dataset.src || cover.href;
     preview.muted = true;
     preview.play().catch(() => {
       // The cover still opens the full video when autoplay is blocked.
@@ -174,7 +172,9 @@ function initVerticalPreview() {
   return sync;
 }
 
-const syncVerticalPreview = initVerticalPreview();
+const syncVerticalPreviews = 'IntersectionObserver' in window
+  ? Array.from(document.querySelectorAll('.vertical-cover'), initVerticalPreview)
+  : [];
 
 document.querySelectorAll('[data-poster] img').forEach((image) => {
   const hideUnavailablePoster = () => { image.hidden = true; };
@@ -241,7 +241,7 @@ if (typeof dialog.showModal === 'function') {
     video.src = link.href;
     video.load();
     if (!dialog.open) dialog.showModal();
-    syncVerticalPreview();
+    syncVerticalPreviews.forEach((sync) => sync());
     if (startTime !== null) return;
 
     function beginPlayback() {

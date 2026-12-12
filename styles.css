@@ -402,18 +402,20 @@ img { display: block; max-width: 100%; }
 .vertical-edits { border-top: 1px solid var(--line); }
 .vertical-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
   align-items: center;
   gap: clamp(2rem, 6vw, 6rem);
   max-width: 71rem;
 }
-.vertical-edits .project-caption { padding-top: clamp(1.5rem, 4vw, 3rem); }
-.vertical-edits .work-intro { margin-top: 0.6rem; }
-.vertical-cover {
-  justify-self: end;
-  width: min(100%, 19rem);
-  aspect-ratio: 9 / 16;
+.vertical-edits .work-intro { margin-top: 1.25rem; }
+.vertical-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.7rem, 1.6vw, 1.4rem);
 }
+.vertical-grid .project-caption h3 { font-size: clamp(1.25rem, 2.4vw, 2.5rem); }
+.vertical-cover { aspect-ratio: 9 / 16; }
+.vertical-cover .project-play { width: clamp(2.2rem, 4vw, 3rem); }
 .vertical-preview-video {
   position: absolute;
   inset: 0;
@@ -1120,7 +1122,7 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .hero-title { font-size: clamp(6.6rem, 23vw, 8.7rem); }
   .work-grid, .vertical-layout, .contact-content, .workflow-panel { grid-template-columns: 1fr; }
   .work-grid { gap: 2.1rem; }
-  .vertical-cover, .contact-card { justify-self: start; }
+  .contact-card { justify-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
