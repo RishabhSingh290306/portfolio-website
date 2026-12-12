@@ -141,8 +141,10 @@ function initVerticalPreview(cover) {
   let inView = false;
 
   function sync() {
-    if (!inView || !motion.matches || document.hidden || dialog.open) {
+    const isFront = !cover.closest('.is-stacked') || Boolean(cover.closest('.is-front'));
+    if (!isFront || !inView || !motion.matches || document.hidden || dialog.open) {
       preview.pause();
+      if (!isFront) cover.classList.remove('is-previewing');
       return;
     }
     if (preview.error || preview.ended || !preview.paused) return;
@@ -175,6 +177,36 @@ function initVerticalPreview(cover) {
 const syncVerticalPreviews = 'IntersectionObserver' in window
   ? Array.from(document.querySelectorAll('.vertical-cover'), initVerticalPreview)
   : [];
+
+const verticalStack = document.querySelector('.vertical-stack');
+const verticalCovers = [...verticalStack.querySelectorAll('.vertical-cover')];
+
+function bringVerticalCardForward(selected) {
+  for (const cover of verticalCovers) {
+    const isFront = cover === selected;
+    cover.closest('article').classList.toggle('is-front', isFront);
+    cover.setAttribute('aria-label', isFront
+      ? `Play ${cover.dataset.title}`
+      : `Bring ${cover.dataset.title} to front`);
+  }
+  const preview = selected.querySelector('video');
+  if (preview.ended) preview.currentTime = 0;
+  syncVerticalPreviews.forEach((sync) => sync());
+}
+
+if (verticalCovers.length > 1) {
+  bringVerticalCardForward(verticalCovers[0]);
+  verticalStack.classList.add('is-stacked');
+  document.querySelector('.vertical-stack-hint').hidden = false;
+  verticalStack.addEventListener('click', (event) => {
+    const cover = event.target.closest('.vertical-cover');
+    if (!cover || cover.closest('.is-front') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    bringVerticalCardForward(cover);
+    cover.focus({ preventScroll: true });
+  }, { capture: true });
+}
 
 document.querySelectorAll('[data-poster] img').forEach((image) => {
   const hideUnavailablePoster = () => { image.hidden = true; };
