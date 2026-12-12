@@ -399,6 +399,22 @@ img { display: block; max-width: 100%; }
 
 .project-caption h3 { font: 700 clamp(1.8rem, 3.5vw, 3rem) / 1 var(--display); text-transform: uppercase; }
 
+.vertical-edits { border-top: 1px solid var(--line); }
+.vertical-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 71rem;
+}
+.vertical-edits .project-caption { padding-top: clamp(1.5rem, 4vw, 3rem); }
+.vertical-edits .work-intro { margin-top: 0.6rem; }
+.vertical-cover {
+  justify-self: end;
+  width: min(100%, 19rem);
+  aspect-ratio: 9 / 16;
+}
+
 .cut-notes {
   margin-top: 0.85rem;
   border-top: 1px solid var(--line);
@@ -1086,15 +1102,15 @@ body:has(.video-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 39rem) {
   .header-inner { grid-template-columns: 1fr auto; grid-template-rows: 3.75rem auto; }
-  .main-nav { grid-row: 2; grid-column: 1 / -1; gap: 1.5rem; padding-bottom: 0.75rem; }
+  .main-nav { grid-row: 2; grid-column: 1 / -1; flex-wrap: wrap; gap: 0.5rem clamp(0.65rem, 4vw, 1.5rem); padding-bottom: 0.75rem; }
   .theme-toggle { grid-column: 2; grid-row: 1; }
   .hero { min-height: max(35rem, 77svh); }
   .hero-image { object-position: 64% center; }
   .hero-copy { padding-block: 4.15rem 2rem; }
   .hero-title { font-size: clamp(6.6rem, 23vw, 8.7rem); }
-  .work-grid, .contact-content, .workflow-panel { grid-template-columns: 1fr; }
+  .work-grid, .vertical-layout, .contact-content, .workflow-panel { grid-template-columns: 1fr; }
   .work-grid { gap: 2.1rem; }
-  .contact-card { justify-self: start; }
+  .vertical-cover, .contact-card { justify-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
