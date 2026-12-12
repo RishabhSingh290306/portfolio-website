@@ -135,6 +135,64 @@ let opener;
 let pendingStart;
 let playerSession = 0;
 
+function initVerticalPreview() {
+  if (!('IntersectionObserver' in window)) return () => {};
+  const cover = document.querySelector('.vertical-cover');
+  const preview = cover.querySelector('video');
+  const toggle = cover.parentElement.querySelector('.vertical-preview-toggle');
+  const threshold = 0.35;
+  let inView = false;
+  let pausedByUser = false;
+
+  function sync() {
+    if (!inView || !motion.matches || pausedByUser || document.hidden || dialog.open) {
+      preview.pause();
+      return;
+    }
+    if (preview.error || preview.ended || !preview.paused) return;
+    if (!preview.hasAttribute('src')) preview.src = cover.href;
+    preview.muted = true;
+    preview.play().catch(() => {
+      // The cover and the manual preview control remain available.
+    });
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    const visible = entry.isIntersecting && entry.intersectionRatio >= threshold;
+    if (visible && !inView && preview.ended && !pausedByUser) preview.currentTime = 0;
+    inView = visible;
+    sync();
+  }, { threshold });
+  observer.observe(cover);
+
+  preview.addEventListener('playing', () => cover.classList.add('is-previewing'));
+  for (const event of ['play', 'pause', 'ended']) {
+    preview.addEventListener(event, () => {
+      toggle.textContent = preview.ended ? 'Replay preview' : preview.paused ? 'Play preview' : 'Pause preview';
+    });
+  }
+  preview.addEventListener('error', () => {
+    cover.classList.remove('is-previewing');
+    toggle.hidden = true;
+  });
+  toggle.addEventListener('click', () => {
+    pausedByUser = !preview.paused && !preview.ended;
+    if (preview.ended) preview.currentTime = 0;
+    sync();
+  });
+  motion.addEventListener('change', () => {
+    toggle.hidden = !motion.matches || Boolean(preview.error);
+    if (!motion.matches) cover.classList.remove('is-previewing');
+    sync();
+  });
+  document.addEventListener('visibilitychange', sync);
+  dialog.addEventListener('close', sync);
+  toggle.hidden = !motion.matches;
+  return sync;
+}
+
+const syncVerticalPreview = initVerticalPreview();
+
 document.querySelectorAll('[data-poster] img').forEach((image) => {
   const hideUnavailablePoster = () => { image.hidden = true; };
   image.addEventListener('error', hideUnavailablePoster, { once: true });
@@ -200,6 +258,7 @@ if (typeof dialog.showModal === 'function') {
     video.src = link.href;
     video.load();
     if (!dialog.open) dialog.showModal();
+    syncVerticalPreview();
     if (startTime !== null) return;
 
     function beginPlayback() {
