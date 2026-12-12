@@ -141,10 +141,8 @@ function initVerticalPreview(cover) {
   let inView = false;
 
   function sync() {
-    const isFront = !cover.closest('.is-stacked') || Boolean(cover.closest('.is-front'));
-    if (!isFront || !inView || !motion.matches || document.hidden || dialog.open) {
+    if (!inView || !motion.matches || document.hidden || dialog.open) {
       preview.pause();
-      if (!isFront) cover.classList.remove('is-previewing');
       return;
     }
     if (preview.error || preview.ended || !preview.paused) return;
@@ -178,35 +176,43 @@ const syncVerticalPreviews = 'IntersectionObserver' in window
   ? Array.from(document.querySelectorAll('.vertical-cover'), initVerticalPreview)
   : [];
 
-const verticalStack = document.querySelector('.vertical-stack');
-const verticalCovers = [...verticalStack.querySelectorAll('.vertical-cover')];
+const verticalTray = document.querySelector('.vertical-tray');
+const verticalTrack = verticalTray.querySelector('.vertical-track');
+const verticalControls = verticalTray.querySelector('.vertical-controls');
+const verticalPrevious = verticalControls.querySelector('.vertical-prev');
+const verticalNext = verticalControls.querySelector('.vertical-next');
 
-function bringVerticalCardForward(selected) {
-  for (const cover of verticalCovers) {
-    const isFront = cover === selected;
-    cover.closest('article').classList.toggle('is-front', isFront);
-    cover.setAttribute('aria-label', isFront
-      ? `Play ${cover.dataset.title}`
-      : `Bring ${cover.dataset.title} to front`);
-  }
-  const preview = selected.querySelector('video');
-  if (preview.ended) preview.currentTime = 0;
-  syncVerticalPreviews.forEach((sync) => sync());
+function updateVerticalTrayControls() {
+  const end = verticalTrack.scrollWidth - verticalTrack.clientWidth;
+  const canScroll = end > 2;
+  verticalControls.hidden = !canScroll;
+  verticalTrack.tabIndex = canScroll ? 0 : -1;
+  verticalPrevious.setAttribute('aria-disabled', String(verticalTrack.scrollLeft <= 2));
+  verticalNext.setAttribute('aria-disabled', String(verticalTrack.scrollLeft >= end - 2));
 }
 
-if (verticalCovers.length > 1) {
-  bringVerticalCardForward(verticalCovers[0]);
-  verticalStack.classList.add('is-stacked');
-  document.querySelector('.vertical-stack-hint').hidden = false;
-  verticalStack.addEventListener('click', (event) => {
-    const cover = event.target.closest('.vertical-cover');
-    if (!cover || cover.closest('.is-front') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    event.stopPropagation();
-    bringVerticalCardForward(cover);
-    cover.focus({ preventScroll: true });
-  }, { capture: true });
+function scrollVerticalTray(direction) {
+  const [first, second] = verticalTrack.children;
+  if (!second) return;
+  const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+  verticalTrack.scrollBy({ left: direction * step, behavior: motion.matches ? 'smooth' : 'auto' });
 }
+
+verticalPrevious.addEventListener('click', () => scrollVerticalTray(-1));
+verticalNext.addEventListener('click', () => scrollVerticalTray(1));
+verticalTrack.addEventListener('scroll', updateVerticalTrayControls, { passive: true });
+verticalTrack.addEventListener('keydown', (event) => {
+  if (verticalControls.hidden || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+  event.preventDefault();
+  scrollVerticalTray(event.key === 'ArrowLeft' ? -1 : 1);
+});
+if ('ResizeObserver' in window) {
+  const trayResize = new ResizeObserver(updateVerticalTrayControls);
+  trayResize.observe(verticalTrack);
+} else {
+  window.addEventListener('resize', updateVerticalTrayControls);
+}
+updateVerticalTrayControls();
 
 document.querySelectorAll('[data-poster] img').forEach((image) => {
   const hideUnavailablePoster = () => { image.hidden = true; };
