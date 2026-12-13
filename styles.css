@@ -500,7 +500,7 @@ img { display: block; max-width: 100%; }
 
 .grade-gallery {
   display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 8fr) minmax(0, 3fr);
+  grid-template-columns: repeat(2, minmax(0, 3.16fr)) repeat(2, minmax(0, 1fr));
   gap: clamp(0.75rem, 1.5vw, 1.5rem);
 }
 
@@ -513,7 +513,12 @@ img { display: block; max-width: 100%; }
 
 .grade-slider[hidden] { display: none; }
 
-@media (max-width: 52rem) {
+@media (max-width: 65rem) {
+  .grade-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .grade-study-portrait { width: min(100%, 18rem); justify-self: center; }
+}
+
+@media (max-width: 42rem) {
   .grade-gallery { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .grade-study-portrait { width: min(100%, 22rem); }
 }
